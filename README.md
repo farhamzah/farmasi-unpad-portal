@@ -93,6 +93,10 @@ npm run build
 
 The test suite uses in-memory SQLite through `phpunit.xml`, while local development defaults to PostgreSQL in `.env.example`.
 
+## Zoom Attendance CSV
+
+EPIC-04B supports manual Zoom participant report uploads as CSV for online and hybrid events. A dummy sample is available at `samples/zoom-report-sample.csv`. Supported headers include `Name`, `User Email` or `Email`, `Join Time`, `Leave Time`, and `Duration (Minutes)`.
+
 ## V1 Boundaries
 
 V1 uses local application login, manual imports, manual Zoom report upload, and Google Drive links only. Do not implement PAuS/SSO, SIAT, Zoom API, Google Drive API permission checks, Google Calendar, or WhatsApp notification unless a specific backlog task requires it.

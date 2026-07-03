@@ -6,6 +6,7 @@ use Database\Factories\AttendanceRecordFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class AttendanceRecord extends Model
 {
@@ -87,5 +88,13 @@ class AttendanceRecord extends Model
     public function reviewer(): BelongsTo
     {
         return $this->belongsTo(User::class, 'reviewed_by_user_id');
+    }
+
+    /**
+     * @return HasMany<ZoomAttendanceReportRow, $this>
+     */
+    public function zoomReportRows(): HasMany
+    {
+        return $this->hasMany(ZoomAttendanceReportRow::class);
     }
 }

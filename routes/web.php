@@ -5,7 +5,9 @@ use App\Http\Controllers\Admin\AttendanceSessionController;
 use App\Http\Controllers\Admin\EventController as AdminEventController;
 use App\Http\Controllers\Admin\EventAttendanceController as AdminEventAttendanceController;
 use App\Http\Controllers\Admin\EventFlyerController;
+use App\Http\Controllers\Admin\EventZoomReportController;
 use App\Http\Controllers\Admin\FlyerTemplateController;
+use App\Http\Controllers\Admin\ZoomReportRowController;
 use App\Http\Controllers\Approval\DepartmentHeadApprovalController;
 use App\Http\Controllers\Approval\SupervisorApprovalController;
 use App\Http\Controllers\EventAttendanceController;
@@ -127,6 +129,12 @@ Route::middleware('auth')->group(function () {
     Route::post('/admin/events/{event}/attendance/sessions', [AdminEventAttendanceController::class, 'store'])
         ->middleware('role:super_admin_fakultas,admin_departemen')
         ->name('admin.events.attendance.sessions.store');
+    Route::get('/admin/events/{event}/zoom-report', [EventZoomReportController::class, 'show'])
+        ->middleware('role:super_admin_fakultas,admin_departemen')
+        ->name('admin.events.zoom-report.show');
+    Route::post('/admin/events/{event}/zoom-report', [EventZoomReportController::class, 'store'])
+        ->middleware('role:super_admin_fakultas,admin_departemen')
+        ->name('admin.events.zoom-report.store');
     Route::post('/admin/attendance-sessions/{session}/open', [AttendanceSessionController::class, 'open'])
         ->middleware('role:super_admin_fakultas,admin_departemen')
         ->name('admin.attendance-sessions.open');
@@ -139,6 +147,12 @@ Route::middleware('auth')->group(function () {
     Route::post('/admin/attendance-records/{record}/review', [AttendanceRecordReviewController::class, 'store'])
         ->middleware('role:super_admin_fakultas,admin_departemen')
         ->name('admin.attendance-records.review');
+    Route::post('/admin/zoom-report-rows/{row}/match', [ZoomReportRowController::class, 'match'])
+        ->middleware('role:super_admin_fakultas,admin_departemen')
+        ->name('admin.zoom-report-rows.match');
+    Route::post('/admin/zoom-report-rows/{row}/ignore', [ZoomReportRowController::class, 'ignore'])
+        ->middleware('role:super_admin_fakultas,admin_departemen')
+        ->name('admin.zoom-report-rows.ignore');
 
     Route::get('/admin/flyer-templates', [FlyerTemplateController::class, 'index'])
         ->name('admin.flyer-templates.index');

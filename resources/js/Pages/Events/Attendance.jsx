@@ -154,7 +154,7 @@ export default function Attendance({ event, session = null, record = null }) {
                                         <InputLabel htmlFor="token" value="Attendance token" />
                                         <TextInput
                                             id="token"
-                                                className="mt-1 block w-full min-w-0 sm:max-w-sm"
+                                            className="mt-1 block w-full min-w-0 sm:max-w-sm"
                                             value={data.token}
                                             onChange={(e) => setData('token', e.target.value)}
                                         />

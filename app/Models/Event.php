@@ -101,6 +101,22 @@ class Event extends Model
         return $this->hasMany(AttendanceRecord::class);
     }
 
+    /**
+     * @return HasMany<ZoomAttendanceReport, $this>
+     */
+    public function zoomAttendanceReports(): HasMany
+    {
+        return $this->hasMany(ZoomAttendanceReport::class);
+    }
+
+    /**
+     * @return HasMany<ZoomAttendanceReportRow, $this>
+     */
+    public function zoomAttendanceReportRows(): HasMany
+    {
+        return $this->hasMany(ZoomAttendanceReportRow::class);
+    }
+
     public function isPublished(): bool
     {
         return $this->status === EventStatuses::PUBLISHED;

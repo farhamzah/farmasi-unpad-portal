@@ -8,6 +8,7 @@ use App\Models\AttendanceRecord;
 use App\Models\AttendanceSession;
 use App\Models\Event;
 use App\Support\AttendanceRecordStatuses;
+use App\Support\EventModes;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -36,6 +37,9 @@ class EventAttendanceController extends Controller
                 'mode' => $event->mode,
                 'location' => $event->location,
                 'starts_at' => $event->starts_at?->toISOString(),
+                'zoom_report_url' => in_array($event->mode, [EventModes::ONLINE, EventModes::HYBRID], true)
+                    ? route('admin.events.zoom-report.show', $event)
+                    : null,
             ],
             'currentSession' => $currentSession ? $this->sessionPayload($currentSession) : null,
             'recordStatuses' => AttendanceRecordStatuses::reviewValues(),

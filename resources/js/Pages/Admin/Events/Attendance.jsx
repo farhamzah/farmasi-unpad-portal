@@ -172,6 +172,16 @@ export default function Attendance({ event, currentSession = null, recordStatuse
                                     </div>
                                 </div>
                             )}
+                            {event.zoom_report_url && (
+                                <div className="mt-5 border-t border-slate-200 pt-4">
+                                    <Link
+                                        href={event.zoom_report_url}
+                                        className="inline-flex rounded-md border border-sky-200 px-3 py-2 text-sm font-semibold text-sky-700 hover:bg-sky-50"
+                                    >
+                                        Manage Zoom report
+                                    </Link>
+                                </div>
+                            )}
                         </section>
 
                         <section className="rounded-lg border border-slate-200 bg-white shadow-sm">

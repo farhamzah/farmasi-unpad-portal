@@ -9,6 +9,7 @@ use App\Models\AttendanceRecord;
 use App\Models\AttendanceSession;
 use App\Models\Flyer;
 use App\Models\FlyerTemplate;
+use App\Models\ZoomAttendanceReport;
 use App\Policies\AttendanceRecordPolicy;
 use App\Policies\AttendanceSessionPolicy;
 use App\Policies\DepartmentPolicy;
@@ -16,6 +17,7 @@ use App\Policies\EventPolicy;
 use App\Policies\EventRegistrationPolicy;
 use App\Policies\FlyerPolicy;
 use App\Policies\FlyerTemplatePolicy;
+use App\Policies\ZoomAttendanceReportPolicy;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
@@ -42,6 +44,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(AttendanceSession::class, AttendanceSessionPolicy::class);
         Gate::policy(Flyer::class, FlyerPolicy::class);
         Gate::policy(FlyerTemplate::class, FlyerTemplatePolicy::class);
+        Gate::policy(ZoomAttendanceReport::class, ZoomAttendanceReportPolicy::class);
 
         Vite::prefetch(concurrency: 3);
     }
