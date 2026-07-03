@@ -13,6 +13,7 @@ use App\Models\Lecturer;
 use App\Models\Role;
 use App\Models\Student;
 use App\Models\StudyProgram;
+use App\Support\UserRoles;
 use Illuminate\Foundation\Application;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -29,6 +30,37 @@ Route::get('/', function () {
 
 Route::get('/dashboard', function (Request $request) {
     $user = $request->user()->load('roles');
+    $workflowLinks = [
+        [
+            'label' => 'Published events',
+            'routeName' => 'events.index',
+            'description' => 'Browse events visible to authenticated civitas users.',
+        ],
+    ];
+
+    if ($user->hasAnyRole([UserRoles::SUPER_ADMIN_FAKULTAS, UserRoles::ADMIN_DEPARTEMEN])) {
+        $workflowLinks[] = [
+            'label' => 'Admin events',
+            'routeName' => 'admin.events.index',
+            'description' => 'Create and manage events for your department scope.',
+        ];
+    }
+
+    if ($user->hasRole(UserRoles::PEMBIMBING)) {
+        $workflowLinks[] = [
+            'label' => 'Supervisor approvals',
+            'routeName' => 'approvals.supervisor.index',
+            'description' => 'Review submitted registrations from supervised students.',
+        ];
+    }
+
+    if ($user->hasRole(UserRoles::KEPALA_DEPARTEMEN)) {
+        $workflowLinks[] = [
+            'label' => 'Department head approvals',
+            'routeName' => 'approvals.department-head.index',
+            'description' => 'Complete final department review for registrations.',
+        ];
+    }
 
     return Inertia::render('Dashboard', [
         'masterData' => [
@@ -47,6 +79,7 @@ Route::get('/dashboard', function (Request $request) {
             ])
             ->values(),
         'manageableDepartmentIds' => $user->manageableDepartmentIds(),
+        'workflowLinks' => $workflowLinks,
     ]);
 })->middleware(['auth', 'verified'])->name('dashboard');
 

@@ -11,18 +11,12 @@ const masterDataLabels = {
     registrations: 'Registrations',
 };
 
-const workflowLinks = [
-    ['Published events', 'events.index'],
-    ['Admin events', 'admin.events.index'],
-    ['Supervisor approvals', 'approvals.supervisor.index'],
-    ['Department head approvals', 'approvals.department-head.index'],
-];
-
 export default function Dashboard({
     auth,
     masterData = {},
     userRoles = [],
     manageableDepartmentIds = [],
+    workflowLinks = [],
 }) {
     return (
         <AuthenticatedLayout
@@ -106,15 +100,25 @@ export default function Dashboard({
                                 Workflow links
                             </h4>
                             <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                                {workflowLinks.map(([label, routeName]) => (
+                                {workflowLinks.map((link) => (
                                     <Link
-                                        key={routeName}
-                                        href={route(routeName)}
-                                        className="rounded-md border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-800"
+                                        key={link.routeName}
+                                        href={route(link.routeName)}
+                                        className="rounded-md border border-slate-200 px-3 py-3 text-sm transition hover:border-emerald-200 hover:bg-emerald-50"
                                     >
-                                        {label}
+                                        <span className="block font-semibold text-slate-800">
+                                            {link.label}
+                                        </span>
+                                        <span className="mt-1 block leading-5 text-slate-600">
+                                            {link.description}
+                                        </span>
                                     </Link>
                                 ))}
+                                {workflowLinks.length === 0 && (
+                                    <div className="rounded-md border border-slate-200 px-3 py-3 text-sm text-slate-600">
+                                        No workflow links are available for this account yet.
+                                    </div>
+                                )}
                             </div>
                         </div>
                     </div>

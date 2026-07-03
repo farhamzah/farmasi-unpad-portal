@@ -30,6 +30,8 @@ export default function Create({ departments = [], eventTypes = [], scheduleType
         post(route('admin.events.store'));
     };
 
+    const hasDepartments = departments.length > 0;
+
     return (
         <AuthenticatedLayout
             header={<h2 className="text-xl font-semibold text-slate-900">Create event</h2>}
@@ -38,6 +40,12 @@ export default function Create({ departments = [], eventTypes = [], scheduleType
 
             <div className="py-8">
                 <form onSubmit={submit} className="mx-auto max-w-4xl space-y-5 px-4 sm:px-6 lg:px-8">
+                    {!hasDepartments && (
+                        <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+                            No active department scope is assigned to this account.
+                            Ask a super admin to assign a department before creating events.
+                        </div>
+                    )}
                     <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
                         <div className="grid gap-4 sm:grid-cols-2">
                             <div className="sm:col-span-2">
@@ -96,7 +104,7 @@ export default function Create({ departments = [], eventTypes = [], scheduleType
                         </div>
                     </div>
 
-                    <PrimaryButton disabled={processing}>Create event</PrimaryButton>
+                    <PrimaryButton disabled={processing || !hasDepartments}>Create event</PrimaryButton>
                 </form>
             </div>
         </AuthenticatedLayout>

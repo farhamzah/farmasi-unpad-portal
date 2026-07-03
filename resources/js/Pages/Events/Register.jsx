@@ -71,6 +71,16 @@ export default function Register({ event }) {
                                     <TextInput id="doi" className="mt-1 block w-full" value={data.doi} onChange={(e) => setData('doi', e.target.value)} />
                                 </div>
                             </div>
+                            <div>
+                                <InputLabel htmlFor="journal_url" value="Journal or article URL" />
+                                <TextInput
+                                    id="journal_url"
+                                    className="mt-1 block w-full"
+                                    value={data.journal_url}
+                                    onChange={(e) => setData('journal_url', e.target.value)}
+                                />
+                                <InputError message={errors.journal_url} className="mt-2" />
+                            </div>
                             <div className="grid gap-4 sm:grid-cols-2">
                                 <div>
                                     <InputLabel htmlFor="document_drive_link" value="Document Drive link" />
