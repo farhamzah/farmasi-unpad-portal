@@ -1,0 +1,4 @@
+student_npm,lecturer_email,supervisor_role,status
+260110000001,dosen.satu@example.test,primary,active
+260110000001,dosen.dua@example.test,co_supervisor,active
+260120000001,dosen.dua@example.test,primary,active

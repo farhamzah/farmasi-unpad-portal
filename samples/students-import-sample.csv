@@ -1,0 +1,4 @@
+name,email,npm,level,study_program_code,department_code,cohort_year,status
+Alya Rahma,alya.rahma@example.test,260110000001,S1,S1FAR,DFARMASETIKA,2023,active
+Bima Pratama,bima.pratama@example.test,260120000001,S2,S2FAR,DFARMAKOLOGI,2024,active
+Citra Lestari,citra.lestari@example.test,260130000001,S3,S3FAR,DFARMASI-KLINIK,2022,active

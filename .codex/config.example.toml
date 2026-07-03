@@ -1,0 +1,16 @@
+# Example Codex project configuration.
+# Copy to .codex/config.toml only after reviewing local preferences.
+
+# Daily driver for normal tasks.
+model_reasoning_effort = "medium"
+
+# For planning mode, use more depth.
+plan_mode_reasoning_effort = "high"
+
+# Keep summaries concise.
+model_reasoning_summary = "concise"
+
+# Suggested behavior:
+# - Use medium for CRUD, UI wiring, simple tests.
+# - Use high for auth/permission, migrations, attendance logic, workflow status.
+# - Use xhigh only for final architecture/security review or large refactor.

@@ -1,0 +1,4 @@
+name,email,nidn_or_nip,department_code,status
+Dr. Dosen Satu,dosen.satu@example.test,198001010001,DFARMASETIKA,active
+Dr. Dosen Dua,dosen.dua@example.test,198002020002,DFARMAKOLOGI,active
+Dr. Dosen Tiga,dosen.tiga@example.test,198003030003,DFARMASI-KLINIK,active
