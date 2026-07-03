@@ -61,4 +61,12 @@ class Lecturer extends Model
     {
         return $this->hasMany(StudentSupervisor::class);
     }
+
+    /**
+     * @return HasMany<EventRegistration, $this>
+     */
+    public function primarySupervisedEventRegistrations(): HasMany
+    {
+        return $this->hasMany(EventRegistration::class, 'primary_supervisor_id');
+    }
 }

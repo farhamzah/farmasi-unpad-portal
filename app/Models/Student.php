@@ -76,4 +76,12 @@ class Student extends Model
             ->where('supervisor_role', SupervisorRoles::PRIMARY)
             ->where('is_active', true);
     }
+
+    /**
+     * @return HasMany<EventRegistration, $this>
+     */
+    public function eventRegistrations(): HasMany
+    {
+        return $this->hasMany(EventRegistration::class);
+    }
 }

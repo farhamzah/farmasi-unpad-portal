@@ -1,7 +1,14 @@
 <?php
 
+use App\Http\Controllers\Admin\EventController as AdminEventController;
+use App\Http\Controllers\Approval\DepartmentHeadApprovalController;
+use App\Http\Controllers\Approval\SupervisorApprovalController;
+use App\Http\Controllers\EventController;
+use App\Http\Controllers\EventRegistrationController;
 use App\Http\Controllers\ProfileController;
 use App\Models\Department;
+use App\Models\Event;
+use App\Models\EventRegistration;
 use App\Models\Lecturer;
 use App\Models\Role;
 use App\Models\Student;
@@ -30,6 +37,8 @@ Route::get('/dashboard', function (Request $request) {
             'studyPrograms' => StudyProgram::query()->count(),
             'lecturers' => Lecturer::query()->count(),
             'students' => Student::query()->count(),
+            'events' => Event::query()->count(),
+            'registrations' => EventRegistration::query()->count(),
         ],
         'userRoles' => $user->roles
             ->map(fn (Role $role) => [
@@ -42,6 +51,34 @@ Route::get('/dashboard', function (Request $request) {
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {
+    Route::get('/events', [EventController::class, 'index'])->name('events.index');
+    Route::get('/events/{event}', [EventController::class, 'show'])->name('events.show');
+    Route::get('/events/{event}/register', [EventRegistrationController::class, 'create'])->name('events.register.create');
+    Route::post('/events/{event}/register', [EventRegistrationController::class, 'store'])->name('events.register.store');
+
+    Route::get('/admin/events', [AdminEventController::class, 'index'])
+        ->middleware('role:super_admin_fakultas,admin_departemen')
+        ->name('admin.events.index');
+    Route::get('/admin/events/create', [AdminEventController::class, 'create'])
+        ->middleware('role:super_admin_fakultas,admin_departemen')
+        ->name('admin.events.create');
+    Route::post('/admin/events', [AdminEventController::class, 'store'])
+        ->middleware('role:super_admin_fakultas,admin_departemen')
+        ->name('admin.events.store');
+
+    Route::get('/approvals/supervisor', [SupervisorApprovalController::class, 'index'])
+        ->middleware('role:pembimbing')
+        ->name('approvals.supervisor.index');
+    Route::post('/approvals/supervisor/{registration}', [SupervisorApprovalController::class, 'store'])
+        ->middleware('role:pembimbing')
+        ->name('approvals.supervisor.store');
+    Route::get('/approvals/department-head', [DepartmentHeadApprovalController::class, 'index'])
+        ->middleware('role:kepala_departemen')
+        ->name('approvals.department-head.index');
+    Route::post('/approvals/department-head/{registration}', [DepartmentHeadApprovalController::class, 'store'])
+        ->middleware('role:kepala_departemen')
+        ->name('approvals.department-head.store');
+
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');

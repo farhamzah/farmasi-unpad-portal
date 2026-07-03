@@ -57,4 +57,12 @@ class Department extends Model
     {
         return $this->hasMany(DepartmentHead::class);
     }
+
+    /**
+     * @return HasMany<Event, $this>
+     */
+    public function events(): HasMany
+    {
+        return $this->hasMany(Event::class);
+    }
 }

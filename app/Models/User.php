@@ -83,6 +83,22 @@ class User extends Authenticatable
         return $this->hasMany(DepartmentAdmin::class);
     }
 
+    /**
+     * @return HasMany<Event, $this>
+     */
+    public function createdEvents(): HasMany
+    {
+        return $this->hasMany(Event::class, 'created_by_user_id');
+    }
+
+    /**
+     * @return HasMany<EventRegistration, $this>
+     */
+    public function submittedEventRegistrations(): HasMany
+    {
+        return $this->hasMany(EventRegistration::class, 'submitted_by_user_id');
+    }
+
     public function assignRole(Role|string $role): void
     {
         $roleModel = $role instanceof Role

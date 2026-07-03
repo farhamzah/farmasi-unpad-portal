@@ -1,5 +1,5 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { Head } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
 
 const masterDataLabels = {
     roles: 'Roles',
@@ -7,7 +7,16 @@ const masterDataLabels = {
     studyPrograms: 'Study programs',
     lecturers: 'Lecturers',
     students: 'Students',
+    events: 'Events',
+    registrations: 'Registrations',
 };
+
+const workflowLinks = [
+    ['Published events', 'events.index'],
+    ['Admin events', 'admin.events.index'],
+    ['Supervisor approvals', 'approvals.supervisor.index'],
+    ['Department head approvals', 'approvals.department-head.index'],
+];
 
 export default function Dashboard({
     auth,
@@ -40,10 +49,8 @@ export default function Dashboard({
                             {auth.user.name}
                         </h3>
                         <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
-                            This EPIC-01 dashboard verifies that role and
-                            master-data foundations are available before event,
-                            approval, attendance, and logbook workflows are
-                            added.
+                            This dashboard now exposes the EPIC-02 event,
+                            registration, and approval workflow entry points.
                         </p>
                         <div className="mt-4 flex flex-wrap gap-2">
                             {userRoles.map((role) => (
@@ -62,7 +69,7 @@ export default function Dashboard({
                         </div>
                     </div>
 
-                    <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+                    <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                         {Object.entries(masterDataLabels).map(([key, label]) => (
                             <div
                                 key={key}
@@ -79,18 +86,37 @@ export default function Dashboard({
                         ))}
                     </div>
 
-                    <div className="mt-6 rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
-                        <h4 className="text-base font-semibold text-slate-950">
-                            Department scope
-                        </h4>
-                        <p className="mt-2 text-sm leading-6 text-slate-600">
-                            This account can manage{' '}
-                            <span className="font-semibold text-slate-900">
-                                {manageableDepartmentIds.length}
-                            </span>{' '}
-                            active department scope
-                            {manageableDepartmentIds.length === 1 ? '' : 's'}.
-                        </p>
+                    <div className="mt-6 grid gap-4 lg:grid-cols-[1fr_1.4fr]">
+                        <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+                            <h4 className="text-base font-semibold text-slate-950">
+                                Department scope
+                            </h4>
+                            <p className="mt-2 text-sm leading-6 text-slate-600">
+                                This account can manage{' '}
+                                <span className="font-semibold text-slate-900">
+                                    {manageableDepartmentIds.length}
+                                </span>{' '}
+                                active department scope
+                                {manageableDepartmentIds.length === 1 ? '' : 's'}.
+                            </p>
+                        </div>
+
+                        <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+                            <h4 className="text-base font-semibold text-slate-950">
+                                Workflow links
+                            </h4>
+                            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                                {workflowLinks.map(([label, routeName]) => (
+                                    <Link
+                                        key={routeName}
+                                        href={route(routeName)}
+                                        className="rounded-md border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-800"
+                                    >
+                                        {label}
+                                    </Link>
+                                ))}
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>

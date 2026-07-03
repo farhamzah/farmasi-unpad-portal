@@ -5,12 +5,19 @@ namespace Database\Seeders;
 use App\Models\Department;
 use App\Models\DepartmentAdmin;
 use App\Models\DepartmentHead;
+use App\Models\Event;
+use App\Models\EventRegistration;
 use App\Models\Lecturer;
 use App\Models\Student;
 use App\Models\StudentSupervisor;
 use App\Models\StudyProgram;
 use App\Models\User;
 use App\Support\DegreeLevels;
+use App\Support\EventModes;
+use App\Support\EventRegistrationStatuses;
+use App\Support\EventScheduleTypes;
+use App\Support\EventStatuses;
+use App\Support\EventTypes;
 use App\Support\SupervisorRoles;
 use App\Support\UserRoles;
 use Illuminate\Database\Seeder;
@@ -138,6 +145,73 @@ class MasterDataSeeder extends Seeder
         );
 
         $adminLecturer->update(['is_active' => true]);
+
+        $openEvent = Event::query()->updateOrCreate(
+            ['slug' => 'seminar-mingguan-kimia-farmasi-dummy'],
+            [
+                'department_id' => $kimia->id,
+                'created_by_user_id' => $adminKimia->id,
+                'title' => 'Seminar Mingguan Kimia Farmasi Dummy',
+                'description' => 'Event dummy untuk alur registrasi seminar.',
+                'event_type' => EventTypes::WEEKLY_SEMINAR,
+                'schedule_type' => EventScheduleTypes::WEEKLY,
+                'mode' => EventModes::HYBRID,
+                'location' => 'Ruang Seminar Dummy',
+                'zoom_link' => 'https://zoom.example.test/seminar-dummy',
+                'starts_at' => now()->addWeek(),
+                'ends_at' => now()->addWeek()->addHours(2),
+                'registration_opens_at' => now()->subDay(),
+                'registration_closes_at' => now()->addDays(3),
+                'presenter_quota' => 5,
+                'participant_quota' => 100,
+                'status' => EventStatuses::OPEN,
+            ],
+        );
+
+        Event::query()->updateOrCreate(
+            ['slug' => 'kuliah-tamu-farmasi-dummy'],
+            [
+                'department_id' => $kimia->id,
+                'created_by_user_id' => $adminKimia->id,
+                'title' => 'Kuliah Tamu Farmasi Dummy',
+                'description' => 'Event published dummy untuk sivitas login.',
+                'event_type' => EventTypes::GUEST_LECTURE,
+                'schedule_type' => EventScheduleTypes::SCHEDULED,
+                'mode' => EventModes::ONLINE,
+                'location' => null,
+                'zoom_link' => 'https://zoom.example.test/kuliah-tamu-dummy',
+                'starts_at' => now()->addDays(10),
+                'ends_at' => now()->addDays(10)->addHours(2),
+                'registration_opens_at' => null,
+                'registration_closes_at' => null,
+                'presenter_quota' => null,
+                'participant_quota' => 200,
+                'status' => EventStatuses::PUBLISHED,
+                'published_at' => now(),
+            ],
+        );
+
+        EventRegistration::query()->updateOrCreate(
+            [
+                'event_id' => $openEvent->id,
+                'student_id' => $student->id,
+            ],
+            [
+                'submitted_by_user_id' => $mahasiswa->id,
+                'title' => 'Presentasi Paper Dummy Mahasiswa',
+                'presentation_type' => 'paper',
+                'journal_title' => 'Jurnal Dummy Farmasi',
+                'journal_url' => 'https://drive.example.test/jurnal-dummy',
+                'doi' => '10.0000/dummy.seed',
+                'abstract' => 'Abstrak dummy untuk registrasi seminar.',
+                'document_drive_link' => 'https://drive.google.com/dummy-document',
+                'presentation_drive_link' => 'https://drive.google.com/dummy-presentation',
+                'notes' => null,
+                'primary_supervisor_id' => $primarySupervisor->id,
+                'status' => EventRegistrationStatuses::SUBMITTED,
+                'submitted_at' => now(),
+            ],
+        );
     }
 
     /**
