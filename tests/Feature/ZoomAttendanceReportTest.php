@@ -165,6 +165,32 @@ class ZoomAttendanceReportTest extends TestCase
                 ->where('latestReport.rows.0.email', 'unknown.page@example.test'));
     }
 
+    public function test_admin_departemen_can_open_zoom_report_page_only_for_own_online_or_hybrid_event(): void
+    {
+        [$admin, $department] = $this->adminForDepartment();
+        $ownEvent = $this->onlineEvent($department);
+        $otherEvent = Event::factory()->published()->create(['mode' => EventModes::ONLINE]);
+        $offlineEvent = Event::factory()->published()->create([
+            'department_id' => $department->id,
+            'mode' => EventModes::OFFLINE,
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.events.zoom-report.show', $ownEvent))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Admin/Events/ZoomReport')
+                ->where('event.id', $ownEvent->id));
+
+        $this->actingAs($admin)
+            ->get(route('admin.events.zoom-report.show', $otherEvent))
+            ->assertForbidden();
+
+        $this->actingAs($admin)
+            ->get(route('admin.events.zoom-report.show', $offlineEvent))
+            ->assertForbidden();
+    }
+
     public function test_admin_can_manually_match_unmatched_zoom_row_and_it_is_audited(): void
     {
         [$admin, $department] = $this->adminForDepartment();

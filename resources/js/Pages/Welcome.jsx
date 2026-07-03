@@ -1,4 +1,3 @@
-import ApplicationLogo from '@/Components/ApplicationLogo';
 import { Head, Link } from '@inertiajs/react';
 
 export default function Welcome({ auth }) {
@@ -10,7 +9,11 @@ export default function Welcome({ auth }) {
                 <div className="mx-auto flex min-h-screen w-full max-w-6xl flex-col px-6 py-6 sm:px-8">
                     <header className="flex items-center justify-between gap-4">
                         <Link href="/" className="flex items-center gap-3">
-                            <ApplicationLogo className="h-10 w-10 text-emerald-700" />
+                            <img
+                                src="/images/logo_fmunpad.png"
+                                alt="Farmasi Unpad"
+                                className="h-11 w-11 object-contain"
+                            />
                             <span className="text-sm font-semibold uppercase tracking-wide text-slate-700">
                                 Farmasi Unpad
                             </span>
@@ -59,23 +62,13 @@ export default function Welcome({ auth }) {
                             </p>
                         </div>
 
-                        <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
-                            <div className="aspect-[4/3] rounded-md bg-gradient-to-br from-emerald-100 via-white to-sky-100 p-5">
-                                <div className="flex h-full flex-col justify-between rounded-md border border-white/70 bg-white/75 p-5 shadow-sm">
-                                    <div>
-                                        <div className="h-2 w-24 rounded bg-emerald-700" />
-                                        <div className="mt-5 space-y-3">
-                                            <div className="h-3 w-11/12 rounded bg-slate-300" />
-                                            <div className="h-3 w-8/12 rounded bg-slate-200" />
-                                            <div className="h-3 w-10/12 rounded bg-slate-200" />
-                                        </div>
-                                    </div>
-                                    <div className="grid grid-cols-3 gap-3">
-                                        <div className="h-16 rounded border border-emerald-100 bg-emerald-50" />
-                                        <div className="h-16 rounded border border-sky-100 bg-sky-50" />
-                                        <div className="h-16 rounded border border-amber-100 bg-amber-50" />
-                                    </div>
-                                </div>
+                        <div className="flex justify-center lg:justify-end">
+                            <div className="flex aspect-square w-full max-w-sm items-center justify-center rounded-lg border border-slate-200 bg-white p-8 shadow-sm sm:max-w-md">
+                                <img
+                                    src="/images/logo_fmunpad.png"
+                                    alt="Logo Farmasi Unpad"
+                                    className="h-full w-full object-contain"
+                                />
                             </div>
                         </div>
                     </section>
