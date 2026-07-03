@@ -17,6 +17,14 @@ const formatDate = (value) => {
     }).format(new Date(value));
 };
 
+const formatWindow = (opensAt, closesAt) => {
+    if (!opensAt && !closesAt) {
+        return 'No time window';
+    }
+
+    return `${formatDate(opensAt)} - ${formatDate(closesAt)}`;
+};
+
 const statusClass = (status) => {
     if (['open', 'checked_in', 'checked_out', 'valid', 'manual_valid'].includes(status)) {
         return 'bg-emerald-100 text-emerald-800';
@@ -106,7 +114,7 @@ export default function Attendance({ event, session = null, record = null }) {
                                 <div>
                                     <h3 className="text-base font-semibold text-slate-950">{session.title}</h3>
                                     <p className="mt-1 text-sm text-slate-600">
-                                        Check-in window: {formatDate(session.opens_at)} - {formatDate(session.closes_at)}
+                                        Check-in window: {formatWindow(session.opens_at, session.closes_at)}
                                     </p>
                                 </div>
                                 {record && (
@@ -146,7 +154,7 @@ export default function Attendance({ event, session = null, record = null }) {
                                         <InputLabel htmlFor="token" value="Attendance token" />
                                         <TextInput
                                             id="token"
-                                            className="mt-1 block w-full sm:max-w-sm"
+                                                className="mt-1 block w-full min-w-0 sm:max-w-sm"
                                             value={data.token}
                                             onChange={(e) => setData('token', e.target.value)}
                                         />
@@ -158,7 +166,7 @@ export default function Attendance({ event, session = null, record = null }) {
                                             <InputLabel htmlFor="latitude" value="Latitude" />
                                             <TextInput
                                                 id="latitude"
-                                                className="mt-1 block w-full"
+                                                className="mt-1 block w-full min-w-0"
                                                 value={data.latitude}
                                                 onChange={(e) => setData('latitude', e.target.value)}
                                             />
@@ -167,7 +175,7 @@ export default function Attendance({ event, session = null, record = null }) {
                                             <InputLabel htmlFor="longitude" value="Longitude" />
                                             <TextInput
                                                 id="longitude"
-                                                className="mt-1 block w-full"
+                                                className="mt-1 block w-full min-w-0"
                                                 value={data.longitude}
                                                 onChange={(e) => setData('longitude', e.target.value)}
                                             />

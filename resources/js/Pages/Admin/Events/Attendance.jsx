@@ -16,6 +16,14 @@ const formatDate = (value) => {
     }).format(new Date(value));
 };
 
+const formatWindow = (opensAt, closesAt) => {
+    if (!opensAt && !closesAt) {
+        return 'No time window';
+    }
+
+    return `${formatDate(opensAt)} - ${formatDate(closesAt)}`;
+};
+
 const statusClass = (status) => {
     if (['open', 'valid', 'manual_valid', 'checked_out'].includes(status)) {
         return 'bg-emerald-100 text-emerald-800';
@@ -58,7 +66,7 @@ export default function Attendance({ event, currentSession = null, recordStatuse
 
             <div className="py-8">
                 <div className="mx-auto grid max-w-7xl gap-6 px-4 sm:px-6 lg:grid-cols-[0.95fr_1.4fr] lg:px-8">
-                    <aside className="space-y-4">
+                    <aside className="min-w-0 space-y-4">
                         <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
                             <p className="text-sm font-semibold text-emerald-700">{event.department}</p>
                             <h3 className="mt-1 text-xl font-semibold text-slate-950">{event.title}</h3>
@@ -83,16 +91,16 @@ export default function Attendance({ event, currentSession = null, recordStatuse
                             <div className="mt-4 space-y-4">
                                 <div>
                                     <InputLabel htmlFor="title" value="Title" />
-                                    <TextInput id="title" className="mt-1 block w-full" value={data.title} onChange={(e) => setData('title', e.target.value)} />
+                                    <TextInput id="title" className="mt-1 block w-full min-w-0" value={data.title} onChange={(e) => setData('title', e.target.value)} />
                                 </div>
                                 <div className="grid gap-3 sm:grid-cols-2">
                                     <div>
                                         <InputLabel htmlFor="opens_at" value="Opens at" />
-                                        <TextInput id="opens_at" type="datetime-local" className="mt-1 block w-full" value={data.opens_at} onChange={(e) => setData('opens_at', e.target.value)} />
+                                        <TextInput id="opens_at" type="datetime-local" className="mt-1 block w-full min-w-0" value={data.opens_at} onChange={(e) => setData('opens_at', e.target.value)} />
                                     </div>
                                     <div>
                                         <InputLabel htmlFor="closes_at" value="Closes at" />
-                                        <TextInput id="closes_at" type="datetime-local" className="mt-1 block w-full" value={data.closes_at} onChange={(e) => setData('closes_at', e.target.value)} />
+                                        <TextInput id="closes_at" type="datetime-local" className="mt-1 block w-full min-w-0" value={data.closes_at} onChange={(e) => setData('closes_at', e.target.value)} />
                                     </div>
                                 </div>
                                 <label className="flex items-center gap-2 text-sm text-slate-700">
@@ -100,16 +108,16 @@ export default function Attendance({ event, currentSession = null, recordStatuse
                                     Require location validation
                                 </label>
                                 <div className="grid gap-3 sm:grid-cols-3">
-                                    <TextInput placeholder="Latitude" value={data.latitude} onChange={(e) => setData('latitude', e.target.value)} />
-                                    <TextInput placeholder="Longitude" value={data.longitude} onChange={(e) => setData('longitude', e.target.value)} />
-                                    <TextInput placeholder="Radius meters" value={data.radius_meters} onChange={(e) => setData('radius_meters', e.target.value)} />
+                                    <TextInput className="w-full min-w-0" placeholder="Latitude" value={data.latitude} onChange={(e) => setData('latitude', e.target.value)} />
+                                    <TextInput className="w-full min-w-0" placeholder="Longitude" value={data.longitude} onChange={(e) => setData('longitude', e.target.value)} />
+                                    <TextInput className="w-full min-w-0" placeholder="Radius meters" value={data.radius_meters} onChange={(e) => setData('radius_meters', e.target.value)} />
                                 </div>
                                 <label className="flex items-center gap-2 text-sm text-slate-700">
                                     <Checkbox checked={data.require_ip} onChange={(e) => setData('require_ip', e.target.checked)} />
                                     Require IP validation
                                 </label>
                                 <textarea
-                                    className="block min-h-20 w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-emerald-500 focus:ring-emerald-500"
+                                    className="block min-h-20 w-full min-w-0 rounded-md border-gray-300 text-sm shadow-sm focus:border-emerald-500 focus:ring-emerald-500"
                                     placeholder="Allowed IPs or CIDR ranges, separated by comma or new line"
                                     value={data.allowed_ip_ranges}
                                     onChange={(e) => setData('allowed_ip_ranges', e.target.value)}
@@ -119,7 +127,7 @@ export default function Attendance({ event, currentSession = null, recordStatuse
                         </form>
                     </aside>
 
-                    <main className="space-y-4">
+                    <main className="min-w-0 space-y-4">
                         <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
                             <div className="flex flex-wrap items-start justify-between gap-4">
                                 <div>
@@ -142,7 +150,7 @@ export default function Attendance({ event, currentSession = null, recordStatuse
                                     <dl className="grid gap-4 text-sm sm:grid-cols-2">
                                         <div>
                                             <dt className="font-medium text-slate-500">Window</dt>
-                                            <dd className="mt-1 text-slate-900">{formatDate(currentSession.opens_at)} - {formatDate(currentSession.closes_at)}</dd>
+                                            <dd className="mt-1 text-slate-900">{formatWindow(currentSession.opens_at, currentSession.closes_at)}</dd>
                                         </div>
                                         <div>
                                             <dt className="font-medium text-slate-500">Token expires</dt>
