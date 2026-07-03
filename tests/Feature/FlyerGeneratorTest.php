@@ -206,7 +206,8 @@ class FlyerGeneratorTest extends TestCase
         $this->assertDatabaseCount('flyers', 1);
         $this->assertTrue(Schema::hasTable('attendance_sessions'));
         $this->assertDatabaseCount('attendance_sessions', 0);
-        $this->assertFalse(Schema::hasTable('guidance_logs'));
+        $this->assertTrue(Schema::hasTable('guidance_logs'));
+        $this->assertDatabaseCount('guidance_logs', 0);
     }
 
     private function userWithRole(string $role): User

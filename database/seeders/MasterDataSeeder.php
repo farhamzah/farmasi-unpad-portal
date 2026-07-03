@@ -8,6 +8,9 @@ use App\Models\DepartmentHead;
 use App\Models\Event;
 use App\Models\EventRegistration;
 use App\Models\FlyerTemplate;
+use App\Models\GuidanceLog;
+use App\Models\GuidanceLogComment;
+use App\Models\GuidanceLogDocumentLink;
 use App\Models\Lecturer;
 use App\Models\Student;
 use App\Models\StudentSupervisor;
@@ -19,6 +22,9 @@ use App\Support\EventRegistrationStatuses;
 use App\Support\EventScheduleTypes;
 use App\Support\EventStatuses;
 use App\Support\EventTypes;
+use App\Support\GuidanceDocumentTypes;
+use App\Support\GuidanceLogStatuses;
+use App\Support\GuidanceMeetingModes;
 use App\Support\SupervisorRoles;
 use App\Support\UserRoles;
 use Illuminate\Database\Seeder;
@@ -226,6 +232,53 @@ class MasterDataSeeder extends Seeder
                 'primary_supervisor_id' => $primarySupervisor->id,
                 'status' => EventRegistrationStatuses::SUBMITTED,
                 'submitted_at' => now(),
+            ],
+        );
+
+        $guidanceLog = GuidanceLog::query()->updateOrCreate(
+            [
+                'student_id' => $student->id,
+                'topic' => 'Bimbingan Proposal Dummy',
+            ],
+            [
+                'created_by_user_id' => $mahasiswa->id,
+                'reviewed_by_lecturer_id' => null,
+                'reviewed_by_user_id' => null,
+                'meeting_date' => now()->subDays(2)->toDateString(),
+                'meeting_mode' => GuidanceMeetingModes::HYBRID,
+                'summary' => 'Diskusi dummy mengenai penyusunan proposal dan rencana pengambilan data.',
+                'supervisor_direction' => 'Perjelas rumusan masalah dan susun jadwal revisi.',
+                'action_items' => 'Revisi bab pendahuluan dan siapkan daftar pustaka terbaru.',
+                'deadline' => now()->addWeek()->toDateString(),
+                'status' => GuidanceLogStatuses::SUBMITTED,
+                'submitted_at' => now()->subDay(),
+                'reviewed_at' => null,
+                'review_notes' => null,
+            ],
+        );
+
+        GuidanceLogDocumentLink::query()->updateOrCreate(
+            [
+                'guidance_log_id' => $guidanceLog->id,
+                'title' => 'Draft Proposal Dummy',
+            ],
+            [
+                'document_type' => GuidanceDocumentTypes::DRAFT,
+                'drive_url' => 'https://drive.google.com/dummy-guidance-proposal',
+                'notes' => 'Link dummy untuk verifikasi UI logbook.',
+                'version_label' => 'v1',
+            ],
+        );
+
+        GuidanceLogComment::query()->updateOrCreate(
+            [
+                'guidance_log_id' => $guidanceLog->id,
+                'user_id' => $pembimbingKimia->id,
+            ],
+            [
+                'lecturer_id' => $primarySupervisor->id,
+                'comment' => 'Komentar dummy: arah revisi sudah jelas, lanjutkan perbaikan dokumen.',
+                'is_internal' => false,
             ],
         );
     }

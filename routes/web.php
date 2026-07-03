@@ -7,13 +7,16 @@ use App\Http\Controllers\Admin\EventAttendanceController as AdminEventAttendance
 use App\Http\Controllers\Admin\EventFlyerController;
 use App\Http\Controllers\Admin\EventZoomReportController;
 use App\Http\Controllers\Admin\FlyerTemplateController;
+use App\Http\Controllers\Admin\GuidanceLogController as AdminGuidanceLogController;
 use App\Http\Controllers\Admin\ZoomReportRowController;
 use App\Http\Controllers\Approval\DepartmentHeadApprovalController;
 use App\Http\Controllers\Approval\SupervisorApprovalController;
 use App\Http\Controllers\EventAttendanceController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\EventRegistrationController;
+use App\Http\Controllers\GuidanceLogController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Supervisor\GuidanceLogController as SupervisorGuidanceLogController;
 use App\Models\Department;
 use App\Models\Event;
 use App\Models\EventRegistration;
@@ -68,6 +71,11 @@ Route::get('/dashboard', function (Request $request) {
             'routeName' => 'approvals.supervisor.index',
             'description' => 'Review submitted registrations from supervised students.',
         ];
+        $workflowLinks[] = [
+            'label' => 'Guidance reviews',
+            'routeName' => 'supervisor.guidance-logs.index',
+            'description' => 'Review and comment on supervisee guidance logbooks.',
+        ];
     }
 
     if ($user->hasRole(UserRoles::KEPALA_DEPARTEMEN)) {
@@ -75,6 +83,27 @@ Route::get('/dashboard', function (Request $request) {
             'label' => 'Department head approvals',
             'routeName' => 'approvals.department-head.index',
             'description' => 'Complete final department review for registrations.',
+        ];
+        $workflowLinks[] = [
+            'label' => 'Department guidance logs',
+            'routeName' => 'admin.guidance-logs.index',
+            'description' => 'View guidance logbooks in your department scope.',
+        ];
+    }
+
+    if ($user->hasRole(UserRoles::MAHASISWA)) {
+        $workflowLinks[] = [
+            'label' => 'My guidance logbook',
+            'routeName' => 'guidance-logs.index',
+            'description' => 'Create, submit, and track your supervision logbook.',
+        ];
+    }
+
+    if ($user->hasAnyRole([UserRoles::SUPER_ADMIN_FAKULTAS, UserRoles::ADMIN_DEPARTEMEN])) {
+        $workflowLinks[] = [
+            'label' => 'Guidance log overview',
+            'routeName' => 'admin.guidance-logs.index',
+            'description' => 'Read guidance logs within your department scope.',
         ];
     }
 
@@ -107,6 +136,27 @@ Route::middleware('auth')->group(function () {
     Route::post('/events/{event}/register', [EventRegistrationController::class, 'store'])->name('events.register.store');
     Route::post('/attendance-sessions/{session}/check-in', [EventAttendanceController::class, 'checkIn'])->name('attendance-sessions.check-in');
     Route::post('/attendance-sessions/{session}/check-out', [EventAttendanceController::class, 'checkOut'])->name('attendance-sessions.check-out');
+
+    Route::get('/guidance-logs', [GuidanceLogController::class, 'index'])
+        ->middleware('role:mahasiswa')
+        ->name('guidance-logs.index');
+    Route::get('/guidance-logs/create', [GuidanceLogController::class, 'create'])
+        ->middleware('role:mahasiswa')
+        ->name('guidance-logs.create');
+    Route::post('/guidance-logs', [GuidanceLogController::class, 'store'])
+        ->middleware('role:mahasiswa')
+        ->name('guidance-logs.store');
+    Route::get('/guidance-logs/{guidanceLog}', [GuidanceLogController::class, 'show'])
+        ->name('guidance-logs.show');
+    Route::get('/guidance-logs/{guidanceLog}/edit', [GuidanceLogController::class, 'edit'])
+        ->middleware('role:mahasiswa')
+        ->name('guidance-logs.edit');
+    Route::put('/guidance-logs/{guidanceLog}', [GuidanceLogController::class, 'update'])
+        ->middleware('role:mahasiswa')
+        ->name('guidance-logs.update');
+    Route::post('/guidance-logs/{guidanceLog}/submit', [GuidanceLogController::class, 'submit'])
+        ->middleware('role:mahasiswa')
+        ->name('guidance-logs.submit');
 
     Route::get('/admin/events', [AdminEventController::class, 'index'])
         ->middleware('role:super_admin_fakultas,admin_departemen')
@@ -154,6 +204,13 @@ Route::middleware('auth')->group(function () {
         ->middleware('role:super_admin_fakultas,admin_departemen')
         ->name('admin.zoom-report-rows.ignore');
 
+    Route::get('/admin/guidance-logs', [AdminGuidanceLogController::class, 'index'])
+        ->middleware('role:super_admin_fakultas,admin_departemen,kepala_departemen')
+        ->name('admin.guidance-logs.index');
+    Route::get('/admin/guidance-logs/{guidanceLog}', [AdminGuidanceLogController::class, 'show'])
+        ->middleware('role:super_admin_fakultas,admin_departemen,kepala_departemen')
+        ->name('admin.guidance-logs.show');
+
     Route::get('/admin/flyer-templates', [FlyerTemplateController::class, 'index'])
         ->name('admin.flyer-templates.index');
     Route::get('/admin/flyer-templates/create', [FlyerTemplateController::class, 'create'])
@@ -173,6 +230,19 @@ Route::middleware('auth')->group(function () {
     Route::post('/approvals/department-head/{registration}', [DepartmentHeadApprovalController::class, 'store'])
         ->middleware('role:kepala_departemen')
         ->name('approvals.department-head.store');
+
+    Route::get('/supervisor/guidance-logs', [SupervisorGuidanceLogController::class, 'index'])
+        ->middleware('role:pembimbing')
+        ->name('supervisor.guidance-logs.index');
+    Route::get('/supervisor/guidance-logs/{guidanceLog}', [SupervisorGuidanceLogController::class, 'show'])
+        ->middleware('role:pembimbing')
+        ->name('supervisor.guidance-logs.show');
+    Route::post('/supervisor/guidance-logs/{guidanceLog}/review', [SupervisorGuidanceLogController::class, 'review'])
+        ->middleware('role:pembimbing')
+        ->name('supervisor.guidance-logs.review');
+    Route::post('/supervisor/guidance-logs/{guidanceLog}/comments', [SupervisorGuidanceLogController::class, 'comment'])
+        ->middleware('role:pembimbing')
+        ->name('supervisor.guidance-logs.comments.store');
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');

@@ -163,6 +163,30 @@ class User extends Authenticatable
         return $this->hasMany(ZoomAttendanceReportRow::class, 'matched_user_id');
     }
 
+    /**
+     * @return HasMany<GuidanceLog, $this>
+     */
+    public function createdGuidanceLogs(): HasMany
+    {
+        return $this->hasMany(GuidanceLog::class, 'created_by_user_id');
+    }
+
+    /**
+     * @return HasMany<GuidanceLog, $this>
+     */
+    public function reviewedGuidanceLogs(): HasMany
+    {
+        return $this->hasMany(GuidanceLog::class, 'reviewed_by_user_id');
+    }
+
+    /**
+     * @return HasMany<GuidanceLogComment, $this>
+     */
+    public function guidanceLogComments(): HasMany
+    {
+        return $this->hasMany(GuidanceLogComment::class);
+    }
+
     public function assignRole(Role|string $role): void
     {
         $roleModel = $role instanceof Role

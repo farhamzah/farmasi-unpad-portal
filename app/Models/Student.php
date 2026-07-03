@@ -84,4 +84,12 @@ class Student extends Model
     {
         return $this->hasMany(EventRegistration::class);
     }
+
+    /**
+     * @return HasMany<GuidanceLog, $this>
+     */
+    public function guidanceLogs(): HasMany
+    {
+        return $this->hasMany(GuidanceLog::class);
+    }
 }

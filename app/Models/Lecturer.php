@@ -69,4 +69,12 @@ class Lecturer extends Model
     {
         return $this->hasMany(EventRegistration::class, 'primary_supervisor_id');
     }
+
+    /**
+     * @return HasMany<GuidanceLog, $this>
+     */
+    public function reviewedGuidanceLogs(): HasMany
+    {
+        return $this->hasMany(GuidanceLog::class, 'reviewed_by_lecturer_id');
+    }
 }
