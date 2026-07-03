@@ -18,6 +18,7 @@ use App\Support\UserRoles;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Schema;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class FlyerGeneratorTest extends TestCase
@@ -65,6 +66,52 @@ class FlyerGeneratorTest extends TestCase
         $this->assertDatabaseMissing('flyer_templates', [
             'code' => 'template-tidak-boleh',
         ]);
+    }
+
+    public function test_flyer_template_and_preview_pages_render_for_allowed_roles(): void
+    {
+        $superAdmin = $this->userWithRole(UserRoles::SUPER_ADMIN_FAKULTAS);
+        FlyerTemplate::factory()->create([
+            'name' => 'Template UI Dummy',
+            'code' => 'template-ui-dummy',
+            'created_by_user_id' => $superAdmin->id,
+        ]);
+
+        $this->actingAs($superAdmin)
+            ->get(route('admin.flyer-templates.index'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Admin/FlyerTemplates/Index')
+                ->has('templates', 1)
+                ->where('templates.0.code', 'template-ui-dummy'));
+
+        $this->actingAs($superAdmin)
+            ->get(route('admin.flyer-templates.create'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Admin/FlyerTemplates/Create'));
+
+        [$admin, $department] = $this->adminForDepartment();
+        $event = Event::factory()->open()->create([
+            'department_id' => $department->id,
+            'mode' => 'hybrid',
+            'location' => 'Ruang UI Dummy',
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.events.flyer.show', $event))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Admin/Events/Flyer')
+                ->where('event.id', $event->id)
+                ->where('event.mode', 'hybrid')
+                ->where('event.location', 'Ruang UI Dummy'));
+
+        $outsideDepartmentEvent = Event::factory()->open()->create();
+
+        $this->actingAs($admin)
+            ->get(route('admin.events.flyer.show', $outsideDepartmentEvent))
+            ->assertForbidden();
     }
 
     public function test_admin_departemen_can_generate_flyer_for_own_department_event(): void

@@ -63,7 +63,7 @@ export default function Flyer({ event, templates = [], latestFlyer = null, flyer
 
             <div className="py-8">
                 <div className="mx-auto grid max-w-7xl gap-6 px-4 sm:px-6 lg:grid-cols-[1.5fr_0.9fr] lg:px-8">
-                    <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+                    <section className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
                         <div className="mx-auto max-w-2xl overflow-hidden rounded-lg border border-emerald-900 bg-white shadow-sm">
                             <div className="bg-emerald-900 px-6 py-5 text-white">
                                 <p className="text-sm font-semibold uppercase tracking-wide">
@@ -79,7 +79,7 @@ export default function Flyer({ event, templates = [], latestFlyer = null, flyer
                                     <p className="text-xs font-semibold uppercase tracking-wide text-emerald-700">
                                         {snapshot.event?.event_type} / {snapshot.event?.mode}
                                     </p>
-                                    <h3 className="mt-2 text-3xl font-bold leading-tight text-slate-950">
+                                    <h3 className="mt-2 text-2xl font-bold leading-tight text-slate-950 sm:text-3xl">
                                         {snapshot.event?.title}
                                     </h3>
                                     <p className="mt-3 text-sm leading-6 text-slate-600">
@@ -95,6 +95,14 @@ export default function Flyer({ event, templates = [], latestFlyer = null, flyer
                                     <div>
                                         <dt className="font-semibold text-slate-500">Schedule</dt>
                                         <dd className="mt-1 text-slate-950">{formatDate(snapshot.event?.starts_at)}</dd>
+                                    </div>
+                                    <div>
+                                        <dt className="font-semibold text-slate-500">Mode</dt>
+                                        <dd className="mt-1 text-slate-950">{snapshot.event?.mode || '-'}</dd>
+                                    </div>
+                                    <div>
+                                        <dt className="font-semibold text-slate-500">Event type</dt>
+                                        <dd className="mt-1 text-slate-950">{snapshot.event?.event_type || '-'}</dd>
                                     </div>
                                     <div>
                                         <dt className="font-semibold text-slate-500">Location</dt>
@@ -131,7 +139,7 @@ export default function Flyer({ event, templates = [], latestFlyer = null, flyer
                                     </div>
                                 </div>
 
-                                <div className="flex items-center justify-between gap-4 rounded-lg border border-slate-200 p-4">
+                                <div className="flex flex-col items-start justify-between gap-4 rounded-lg border border-slate-200 p-4 sm:flex-row sm:items-center">
                                     <div>
                                         <p className="text-sm font-semibold text-slate-950">Event detail</p>
                                         <p className="mt-1 text-sm text-slate-600">
