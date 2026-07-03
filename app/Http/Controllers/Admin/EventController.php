@@ -36,6 +36,7 @@ class EventController extends Controller
                 'status' => $event->status,
                 'mode' => $event->mode,
                 'starts_at' => $event->starts_at?->toISOString(),
+                'can_manage_attendance' => in_array($event->status, [EventStatuses::APPROVED, EventStatuses::PUBLISHED], true),
             ]);
 
         return Inertia::render('Admin/Events/Index', [

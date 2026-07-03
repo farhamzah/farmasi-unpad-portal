@@ -85,6 +85,22 @@ class Event extends Model
         return $this->hasMany(Flyer::class);
     }
 
+    /**
+     * @return HasMany<AttendanceSession, $this>
+     */
+    public function attendanceSessions(): HasMany
+    {
+        return $this->hasMany(AttendanceSession::class);
+    }
+
+    /**
+     * @return HasMany<AttendanceRecord, $this>
+     */
+    public function attendanceRecords(): HasMany
+    {
+        return $this->hasMany(AttendanceRecord::class);
+    }
+
     public function isPublished(): bool
     {
         return $this->status === EventStatuses::PUBLISHED;

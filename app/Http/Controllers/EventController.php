@@ -39,6 +39,7 @@ class EventController extends Controller
                 'registration_opens_at' => $event->registration_opens_at?->toISOString(),
                 'registration_closes_at' => $event->registration_closes_at?->toISOString(),
                 'accepts_registrations' => $event->acceptsRegistrations(),
+                'attendance_url' => route('events.attendance.show', $event),
             ],
         ]);
     }

@@ -204,7 +204,8 @@ class FlyerGeneratorTest extends TestCase
 
         $response->assertRedirect(route('admin.events.flyer.show', $event));
         $this->assertDatabaseCount('flyers', 1);
-        $this->assertFalse(Schema::hasTable('attendance_sessions'));
+        $this->assertTrue(Schema::hasTable('attendance_sessions'));
+        $this->assertDatabaseCount('attendance_sessions', 0);
         $this->assertFalse(Schema::hasTable('guidance_logs'));
     }
 

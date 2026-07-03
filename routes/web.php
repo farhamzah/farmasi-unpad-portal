@@ -1,10 +1,14 @@
 <?php
 
+use App\Http\Controllers\Admin\AttendanceRecordReviewController;
+use App\Http\Controllers\Admin\AttendanceSessionController;
 use App\Http\Controllers\Admin\EventController as AdminEventController;
+use App\Http\Controllers\Admin\EventAttendanceController as AdminEventAttendanceController;
 use App\Http\Controllers\Admin\EventFlyerController;
 use App\Http\Controllers\Admin\FlyerTemplateController;
 use App\Http\Controllers\Approval\DepartmentHeadApprovalController;
 use App\Http\Controllers\Approval\SupervisorApprovalController;
+use App\Http\Controllers\EventAttendanceController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\EventRegistrationController;
 use App\Http\Controllers\ProfileController;
@@ -96,8 +100,11 @@ Route::get('/dashboard', function (Request $request) {
 Route::middleware('auth')->group(function () {
     Route::get('/events', [EventController::class, 'index'])->name('events.index');
     Route::get('/events/{event}', [EventController::class, 'show'])->name('events.show');
+    Route::get('/events/{event}/attendance', [EventAttendanceController::class, 'show'])->name('events.attendance.show');
     Route::get('/events/{event}/register', [EventRegistrationController::class, 'create'])->name('events.register.create');
     Route::post('/events/{event}/register', [EventRegistrationController::class, 'store'])->name('events.register.store');
+    Route::post('/attendance-sessions/{session}/check-in', [EventAttendanceController::class, 'checkIn'])->name('attendance-sessions.check-in');
+    Route::post('/attendance-sessions/{session}/check-out', [EventAttendanceController::class, 'checkOut'])->name('attendance-sessions.check-out');
 
     Route::get('/admin/events', [AdminEventController::class, 'index'])
         ->middleware('role:super_admin_fakultas,admin_departemen')
@@ -114,6 +121,24 @@ Route::middleware('auth')->group(function () {
     Route::post('/admin/events/{event}/flyer/generate', [EventFlyerController::class, 'generate'])
         ->middleware('role:super_admin_fakultas,admin_departemen')
         ->name('admin.events.flyer.generate');
+    Route::get('/admin/events/{event}/attendance', [AdminEventAttendanceController::class, 'show'])
+        ->middleware('role:super_admin_fakultas,admin_departemen')
+        ->name('admin.events.attendance.show');
+    Route::post('/admin/events/{event}/attendance/sessions', [AdminEventAttendanceController::class, 'store'])
+        ->middleware('role:super_admin_fakultas,admin_departemen')
+        ->name('admin.events.attendance.sessions.store');
+    Route::post('/admin/attendance-sessions/{session}/open', [AttendanceSessionController::class, 'open'])
+        ->middleware('role:super_admin_fakultas,admin_departemen')
+        ->name('admin.attendance-sessions.open');
+    Route::post('/admin/attendance-sessions/{session}/close', [AttendanceSessionController::class, 'close'])
+        ->middleware('role:super_admin_fakultas,admin_departemen')
+        ->name('admin.attendance-sessions.close');
+    Route::post('/admin/attendance-sessions/{session}/rotate-token', [AttendanceSessionController::class, 'rotateToken'])
+        ->middleware('role:super_admin_fakultas,admin_departemen')
+        ->name('admin.attendance-sessions.rotate-token');
+    Route::post('/admin/attendance-records/{record}/review', [AttendanceRecordReviewController::class, 'store'])
+        ->middleware('role:super_admin_fakultas,admin_departemen')
+        ->name('admin.attendance-records.review');
 
     Route::get('/admin/flyer-templates', [FlyerTemplateController::class, 'index'])
         ->name('admin.flyer-templates.index');

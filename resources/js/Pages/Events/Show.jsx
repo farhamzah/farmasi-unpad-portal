@@ -42,14 +42,22 @@ export default function Show({ event }) {
                         </dl>
                     </section>
 
-                    {event.accepts_registrations && (
+                    <div className="flex flex-wrap gap-3">
+                        {event.accepts_registrations && (
+                            <Link
+                                href={route('events.register.create', event.id)}
+                                className="inline-flex rounded-md bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800"
+                            >
+                                Register seminar
+                            </Link>
+                        )}
                         <Link
-                            href={route('events.register.create', event.id)}
-                            className="inline-flex rounded-md bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800"
+                            href={event.attendance_url}
+                            className="inline-flex rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
                         >
-                            Register seminar
+                            Attendance
                         </Link>
-                    )}
+                    </div>
                 </div>
             </div>
         </AuthenticatedLayout>

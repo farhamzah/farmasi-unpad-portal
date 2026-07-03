@@ -37,12 +37,26 @@ export default function Index({ events = [] }) {
                                         <td className="px-4 py-3 text-slate-600">{event.status}</td>
                                         <td className="px-4 py-3 text-slate-600">{event.mode}</td>
                                         <td className="px-4 py-3">
-                                            <Link
-                                                href={route('admin.events.flyer.show', event.id)}
-                                                className="font-semibold text-emerald-700 hover:text-emerald-900"
-                                            >
-                                                Flyer
-                                            </Link>
+                                            <div className="flex flex-wrap gap-3">
+                                                <Link
+                                                    href={route('admin.events.flyer.show', event.id)}
+                                                    className="font-semibold text-emerald-700 hover:text-emerald-900"
+                                                >
+                                                    Flyer
+                                                </Link>
+                                                {event.can_manage_attendance ? (
+                                                    <Link
+                                                        href={route('admin.events.attendance.show', event.id)}
+                                                        className="font-semibold text-sky-700 hover:text-sky-900"
+                                                    >
+                                                        Attendance
+                                                    </Link>
+                                                ) : (
+                                                    <span className="font-semibold text-slate-400" title="Available after event approval or publication">
+                                                        Attendance
+                                                    </span>
+                                                )}
+                                            </div>
                                         </td>
                                     </tr>
                                 ))}

@@ -115,6 +115,38 @@ class User extends Authenticatable
         return $this->hasMany(Flyer::class, 'generated_by_user_id');
     }
 
+    /**
+     * @return HasMany<AttendanceSession, $this>
+     */
+    public function createdAttendanceSessions(): HasMany
+    {
+        return $this->hasMany(AttendanceSession::class, 'created_by_user_id');
+    }
+
+    /**
+     * @return HasMany<AttendanceRecord, $this>
+     */
+    public function attendanceRecords(): HasMany
+    {
+        return $this->hasMany(AttendanceRecord::class);
+    }
+
+    /**
+     * @return HasMany<AttendanceRecord, $this>
+     */
+    public function reviewedAttendanceRecords(): HasMany
+    {
+        return $this->hasMany(AttendanceRecord::class, 'reviewed_by_user_id');
+    }
+
+    /**
+     * @return HasMany<AuditLog, $this>
+     */
+    public function auditLogs(): HasMany
+    {
+        return $this->hasMany(AuditLog::class);
+    }
+
     public function assignRole(Role|string $role): void
     {
         $roleModel = $role instanceof Role

@@ -5,8 +5,12 @@ namespace App\Providers;
 use App\Models\Department;
 use App\Models\Event;
 use App\Models\EventRegistration;
+use App\Models\AttendanceRecord;
+use App\Models\AttendanceSession;
 use App\Models\Flyer;
 use App\Models\FlyerTemplate;
+use App\Policies\AttendanceRecordPolicy;
+use App\Policies\AttendanceSessionPolicy;
 use App\Policies\DepartmentPolicy;
 use App\Policies\EventPolicy;
 use App\Policies\EventRegistrationPolicy;
@@ -34,6 +38,8 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Department::class, DepartmentPolicy::class);
         Gate::policy(Event::class, EventPolicy::class);
         Gate::policy(EventRegistration::class, EventRegistrationPolicy::class);
+        Gate::policy(AttendanceRecord::class, AttendanceRecordPolicy::class);
+        Gate::policy(AttendanceSession::class, AttendanceSessionPolicy::class);
         Gate::policy(Flyer::class, FlyerPolicy::class);
         Gate::policy(FlyerTemplate::class, FlyerTemplatePolicy::class);
 
