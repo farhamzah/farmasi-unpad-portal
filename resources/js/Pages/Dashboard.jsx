@@ -1,13 +1,20 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head } from '@inertiajs/react';
 
-const setupItems = [
-    ['Auth scaffold', 'Local login and profile routes are ready.'],
-    ['Database', 'PostgreSQL defaults are documented in .env.example.'],
-    ['Queue and cache', 'Redis-ready configuration is present.'],
-];
+const masterDataLabels = {
+    roles: 'Roles',
+    departments: 'Departments',
+    studyPrograms: 'Study programs',
+    lecturers: 'Lecturers',
+    students: 'Students',
+};
 
-export default function Dashboard({ auth }) {
+export default function Dashboard({
+    auth,
+    masterData = {},
+    userRoles = [],
+    manageableDepartmentIds = [],
+}) {
     return (
         <AuthenticatedLayout
             header={
@@ -33,28 +40,57 @@ export default function Dashboard({ auth }) {
                             {auth.user.name}
                         </h3>
                         <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
-                            This is the EPIC-00 foundation dashboard. Future
-                            epics will replace this placeholder with
-                            role-specific seminar, approval, attendance, and
-                            logbook workflows.
+                            This EPIC-01 dashboard verifies that role and
+                            master-data foundations are available before event,
+                            approval, attendance, and logbook workflows are
+                            added.
                         </p>
+                        <div className="mt-4 flex flex-wrap gap-2">
+                            {userRoles.map((role) => (
+                                <span
+                                    key={role.code}
+                                    className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800 ring-1 ring-emerald-100"
+                                >
+                                    {role.name}
+                                </span>
+                            ))}
+                            {userRoles.length === 0 && (
+                                <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
+                                    No role assigned
+                                </span>
+                            )}
+                        </div>
                     </div>
 
-                    <div className="mt-6 grid gap-4 md:grid-cols-3">
-                        {setupItems.map(([title, description]) => (
+                    <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+                        {Object.entries(masterDataLabels).map(([key, label]) => (
                             <div
-                                key={title}
+                                key={key}
                                 className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm"
                             >
                                 <div className="h-1.5 w-10 rounded bg-emerald-700" />
-                                <h4 className="mt-4 text-base font-semibold text-slate-950">
-                                    {title}
-                                </h4>
-                                <p className="mt-2 text-sm leading-6 text-slate-600">
-                                    {description}
+                                <p className="mt-4 text-3xl font-semibold text-slate-950">
+                                    {masterData[key] ?? 0}
                                 </p>
+                                <h4 className="mt-1 text-sm font-medium text-slate-600">
+                                    {label}
+                                </h4>
                             </div>
                         ))}
+                    </div>
+
+                    <div className="mt-6 rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+                        <h4 className="text-base font-semibold text-slate-950">
+                            Department scope
+                        </h4>
+                        <p className="mt-2 text-sm leading-6 text-slate-600">
+                            This account can manage{' '}
+                            <span className="font-semibold text-slate-900">
+                                {manageableDepartmentIds.length}
+                            </span>{' '}
+                            active department scope
+                            {manageableDepartmentIds.length === 1 ? '' : 's'}.
+                        </p>
                     </div>
                 </div>
             </div>

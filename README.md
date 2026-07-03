@@ -61,12 +61,19 @@ Internal web application for Fakultas Farmasi Universitas Padjadjaran to manage 
 
 6. Open `http://localhost:8000`.
 
-## Dummy Login
+## Dummy Logins
 
-The database seeder creates one dummy civitas user:
+The database seeder creates dummy users for each V1 role. All dummy accounts use password `password`.
 
-- Email: `demo.civitas@unpad.test`
-- Password: `password`
+| Role | Email |
+|---|---|
+| Super Admin Fakultas | `super.admin.fakultas@farmasi-unpad.test` |
+| Admin Departemen | `admin.kimia@farmasi-unpad.test` |
+| Kepala Departemen | `kepala.kimia@farmasi-unpad.test` |
+| Pembimbing | `pembimbing.kimia@farmasi-unpad.test` |
+| Mahasiswa | `mahasiswa.s1@farmasi-unpad.test` |
+| Sivitas Viewer | `viewer.civitas@farmasi-unpad.test` |
+| Legacy demo viewer | `demo.civitas@unpad.test` |
 
 Use dummy data only. Do not add real student, lecturer, credential, token, or institutional personal data to seeders or fixtures.
 
