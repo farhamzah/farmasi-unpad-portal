@@ -5,9 +5,13 @@ namespace App\Providers;
 use App\Models\Department;
 use App\Models\Event;
 use App\Models\EventRegistration;
+use App\Models\Flyer;
+use App\Models\FlyerTemplate;
 use App\Policies\DepartmentPolicy;
 use App\Policies\EventPolicy;
 use App\Policies\EventRegistrationPolicy;
+use App\Policies\FlyerPolicy;
+use App\Policies\FlyerTemplatePolicy;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
@@ -30,6 +34,8 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Department::class, DepartmentPolicy::class);
         Gate::policy(Event::class, EventPolicy::class);
         Gate::policy(EventRegistration::class, EventRegistrationPolicy::class);
+        Gate::policy(Flyer::class, FlyerPolicy::class);
+        Gate::policy(FlyerTemplate::class, FlyerTemplatePolicy::class);
 
         Vite::prefetch(concurrency: 3);
     }

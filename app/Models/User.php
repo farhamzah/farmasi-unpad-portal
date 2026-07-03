@@ -99,6 +99,22 @@ class User extends Authenticatable
         return $this->hasMany(EventRegistration::class, 'submitted_by_user_id');
     }
 
+    /**
+     * @return HasMany<FlyerTemplate, $this>
+     */
+    public function createdFlyerTemplates(): HasMany
+    {
+        return $this->hasMany(FlyerTemplate::class, 'created_by_user_id');
+    }
+
+    /**
+     * @return HasMany<Flyer, $this>
+     */
+    public function generatedFlyers(): HasMany
+    {
+        return $this->hasMany(Flyer::class, 'generated_by_user_id');
+    }
+
     public function assignRole(Role|string $role): void
     {
         $roleModel = $role instanceof Role

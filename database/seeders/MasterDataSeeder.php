@@ -7,6 +7,7 @@ use App\Models\DepartmentAdmin;
 use App\Models\DepartmentHead;
 use App\Models\Event;
 use App\Models\EventRegistration;
+use App\Models\FlyerTemplate;
 use App\Models\Lecturer;
 use App\Models\Student;
 use App\Models\StudentSupervisor;
@@ -46,6 +47,21 @@ class MasterDataSeeder extends Seeder
         $mahasiswa->assignRole(UserRoles::MAHASISWA);
         $viewer->assignRole(UserRoles::SIVITAS_VIEWER);
         $demoCivitas->assignRole(UserRoles::SIVITAS_VIEWER);
+
+        FlyerTemplate::query()->updateOrCreate(
+            ['code' => 'faculty-neutral-seminar'],
+            [
+                'name' => 'Faculty Neutral Seminar',
+                'description' => 'Template dummy bergaya akademik untuk flyer seminar departemen.',
+                'layout_config' => [
+                    'format' => 'portrait',
+                    'accent' => 'emerald',
+                    'show_presenters' => true,
+                ],
+                'is_active' => true,
+                'created_by_user_id' => $superAdmin->id,
+            ],
+        );
 
         $kimia = $departments['KIMFAR'];
         $biologi = $departments['BIOFAR'];

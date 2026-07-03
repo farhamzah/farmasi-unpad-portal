@@ -26,6 +26,7 @@ export default function Index({ events = [] }) {
                                     <th className="px-4 py-3 font-semibold">Department</th>
                                     <th className="px-4 py-3 font-semibold">Status</th>
                                     <th className="px-4 py-3 font-semibold">Mode</th>
+                                    <th className="px-4 py-3 font-semibold">Actions</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-100">
@@ -35,11 +36,19 @@ export default function Index({ events = [] }) {
                                         <td className="px-4 py-3 text-slate-600">{event.department}</td>
                                         <td className="px-4 py-3 text-slate-600">{event.status}</td>
                                         <td className="px-4 py-3 text-slate-600">{event.mode}</td>
+                                        <td className="px-4 py-3">
+                                            <Link
+                                                href={route('admin.events.flyer.show', event.id)}
+                                                className="font-semibold text-emerald-700 hover:text-emerald-900"
+                                            >
+                                                Flyer
+                                            </Link>
+                                        </td>
                                     </tr>
                                 ))}
                                 {events.length === 0 && (
                                     <tr>
-                                        <td className="px-4 py-4 text-slate-600" colSpan="4">No events yet.</td>
+                                        <td className="px-4 py-4 text-slate-600" colSpan="5">No events yet.</td>
                                     </tr>
                                 )}
                             </tbody>

@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Admin\EventController as AdminEventController;
+use App\Http\Controllers\Admin\EventFlyerController;
+use App\Http\Controllers\Admin\FlyerTemplateController;
 use App\Http\Controllers\Approval\DepartmentHeadApprovalController;
 use App\Http\Controllers\Approval\SupervisorApprovalController;
 use App\Http\Controllers\EventController;
@@ -43,6 +45,14 @@ Route::get('/dashboard', function (Request $request) {
             'label' => 'Admin events',
             'routeName' => 'admin.events.index',
             'description' => 'Create and manage events for your department scope.',
+        ];
+    }
+
+    if ($user->hasRole(UserRoles::SUPER_ADMIN_FAKULTAS)) {
+        $workflowLinks[] = [
+            'label' => 'Flyer templates',
+            'routeName' => 'admin.flyer-templates.index',
+            'description' => 'Manage reusable faculty-style flyer templates.',
         ];
     }
 
@@ -98,6 +108,19 @@ Route::middleware('auth')->group(function () {
     Route::post('/admin/events', [AdminEventController::class, 'store'])
         ->middleware('role:super_admin_fakultas,admin_departemen')
         ->name('admin.events.store');
+    Route::get('/admin/events/{event}/flyer', [EventFlyerController::class, 'show'])
+        ->middleware('role:super_admin_fakultas,admin_departemen')
+        ->name('admin.events.flyer.show');
+    Route::post('/admin/events/{event}/flyer/generate', [EventFlyerController::class, 'generate'])
+        ->middleware('role:super_admin_fakultas,admin_departemen')
+        ->name('admin.events.flyer.generate');
+
+    Route::get('/admin/flyer-templates', [FlyerTemplateController::class, 'index'])
+        ->name('admin.flyer-templates.index');
+    Route::get('/admin/flyer-templates/create', [FlyerTemplateController::class, 'create'])
+        ->name('admin.flyer-templates.create');
+    Route::post('/admin/flyer-templates', [FlyerTemplateController::class, 'store'])
+        ->name('admin.flyer-templates.store');
 
     Route::get('/approvals/supervisor', [SupervisorApprovalController::class, 'index'])
         ->middleware('role:pembimbing')
