@@ -43,8 +43,9 @@ export default function Dashboard({
                             {auth.user.name}
                         </h3>
                         <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
-                            This dashboard now exposes the EPIC-02 event,
-                            registration, and approval workflow entry points.
+                            This dashboard exposes the available seminar,
+                            attendance, flyer, and guidance logbook workflow
+                            entry points for your role.
                         </p>
                         <div className="mt-4 flex flex-wrap gap-2">
                             {userRoles.map((role) => (

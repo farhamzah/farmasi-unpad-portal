@@ -41,6 +41,7 @@ class MasterDataSeeder extends Seeder
         $adminKimia = $this->seedUser('Admin Departemen Kimia Demo', 'admin.kimia@farmasi-unpad.test');
         $kepalaKimia = $this->seedUser('Kepala Departemen Kimia Demo', 'kepala.kimia@farmasi-unpad.test');
         $pembimbingKimia = $this->seedUser('Pembimbing Kimia Demo', 'pembimbing.kimia@farmasi-unpad.test');
+        $koPembimbingBio = $this->seedUser('Ko-Pembimbing Biologi Demo', 'kopembimbing.bio@farmasi-unpad.test');
         $mahasiswa = $this->seedUser('Mahasiswa S1 Demo', 'mahasiswa.s1@farmasi-unpad.test');
         $viewer = $this->seedUser('Sivitas Viewer Demo', 'viewer.civitas@farmasi-unpad.test');
         $demoCivitas = $this->seedUser('Demo Civitas Farmasi', 'demo.civitas@unpad.test');
@@ -50,6 +51,7 @@ class MasterDataSeeder extends Seeder
         $kepalaKimia->assignRole(UserRoles::KEPALA_DEPARTEMEN);
         $kepalaKimia->assignRole(UserRoles::PEMBIMBING);
         $pembimbingKimia->assignRole(UserRoles::PEMBIMBING);
+        $koPembimbingBio->assignRole(UserRoles::PEMBIMBING);
         $mahasiswa->assignRole(UserRoles::MAHASISWA);
         $viewer->assignRole(UserRoles::SIVITAS_VIEWER);
         $demoCivitas->assignRole(UserRoles::SIVITAS_VIEWER);
@@ -100,7 +102,7 @@ class MasterDataSeeder extends Seeder
         );
 
         $coSupervisor = $this->seedLecturer(
-            user: null,
+            user: $koPembimbingBio,
             department: $biologi,
             employeeNumber: '1980000000004',
             nidn: '0000000004',

@@ -71,6 +71,7 @@ The database seeder creates dummy users for each V1 role. All dummy accounts use
 | Admin Departemen | `admin.kimia@farmasi-unpad.test` |
 | Kepala Departemen | `kepala.kimia@farmasi-unpad.test` |
 | Pembimbing | `pembimbing.kimia@farmasi-unpad.test` |
+| Ko-Pembimbing | `kopembimbing.bio@farmasi-unpad.test` |
 | Mahasiswa | `mahasiswa.s1@farmasi-unpad.test` |
 | Sivitas Viewer | `viewer.civitas@farmasi-unpad.test` |
 | Legacy demo viewer | `demo.civitas@unpad.test` |

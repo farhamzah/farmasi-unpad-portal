@@ -18,6 +18,7 @@ use App\Support\GuidanceMeetingModes;
 use App\Support\GuidanceReviewDecisions;
 use App\Support\SupervisorRoles;
 use App\Support\UserRoles;
+use Database\Seeders\MasterDataSeeder;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -109,6 +110,25 @@ class GuidanceLogbookTest extends TestCase
         $this->assertDatabaseHas('guidance_logs', [
             'id' => $log->id,
             'topic' => 'Updated Revision Topic',
+        ]);
+    }
+
+    public function test_student_cannot_edit_submitted_log(): void
+    {
+        [$user, $student] = $this->studentUser();
+        $log = $this->guidanceLogFor($student, $user, GuidanceLogStatuses::SUBMITTED);
+
+        $this->actingAs($user)->get(route('guidance-logs.edit', $log))
+            ->assertForbidden();
+
+        $this->actingAs($user)->put(route('guidance-logs.update', $log), [
+            ...$this->payload(),
+            'topic' => 'Illegal Submitted Update',
+        ])->assertForbidden();
+
+        $this->assertDatabaseMissing('guidance_logs', [
+            'id' => $log->id,
+            'topic' => 'Illegal Submitted Update',
         ]);
     }
 
@@ -226,6 +246,49 @@ class GuidanceLogbookTest extends TestCase
         ]);
     }
 
+    public function test_revision_requested_log_can_be_edited_resubmitted_and_approved(): void
+    {
+        [$studentUser, $student] = $this->studentUser();
+        [$supervisorUser, $lecturer] = $this->lecturerUser($student->department);
+        StudentSupervisor::factory()->create([
+            'student_id' => $student->id,
+            'lecturer_id' => $lecturer->id,
+            'supervisor_role' => SupervisorRoles::PRIMARY,
+        ]);
+        $log = $this->guidanceLogFor($student, $studentUser, GuidanceLogStatuses::SUBMITTED);
+
+        $this->actingAs($supervisorUser)->post(route('supervisor.guidance-logs.review', $log), [
+            'decision' => GuidanceReviewDecisions::REVISION_REQUESTED,
+            'review_notes' => 'Please clarify the action items.',
+        ])->assertRedirect(route('supervisor.guidance-logs.show', $log));
+
+        $this->actingAs($studentUser)->put(route('guidance-logs.update', $log), [
+            ...$this->payload(),
+            'topic' => 'Revised Proposal Discussion',
+        ])->assertRedirect(route('guidance-logs.show', $log));
+
+        $this->actingAs($studentUser)->post(route('guidance-logs.submit', $log))
+            ->assertRedirect(route('guidance-logs.show', $log));
+
+        $this->assertDatabaseHas('guidance_logs', [
+            'id' => $log->id,
+            'topic' => 'Revised Proposal Discussion',
+            'status' => GuidanceLogStatuses::SUBMITTED,
+            'review_notes' => null,
+        ]);
+
+        $this->actingAs($supervisorUser)->post(route('supervisor.guidance-logs.review', $log), [
+            'decision' => GuidanceReviewDecisions::APPROVED,
+            'review_notes' => 'Approved after revision.',
+        ])->assertRedirect(route('supervisor.guidance-logs.show', $log));
+
+        $this->assertDatabaseHas('guidance_logs', [
+            'id' => $log->id,
+            'status' => GuidanceLogStatuses::APPROVED,
+            'review_notes' => 'Approved after revision.',
+        ]);
+    }
+
     public function test_non_supervisor_cannot_review_guidance_log(): void
     {
         [$studentUser, $student] = $this->studentUser();
@@ -263,6 +326,63 @@ class GuidanceLogbookTest extends TestCase
             'lecturer_id' => $lecturer->id,
             'comment' => 'Co-supervisor comment.',
         ]);
+    }
+
+    public function test_seeded_co_supervisor_can_comment_but_cannot_approve(): void
+    {
+        $this->seed(MasterDataSeeder::class);
+
+        $coSupervisor = User::query()->where('email', 'kopembimbing.bio@farmasi-unpad.test')->firstOrFail();
+        $log = GuidanceLog::query()->where('topic', 'Bimbingan Proposal Dummy')->firstOrFail();
+
+        $this->actingAs($coSupervisor)
+            ->get(route('supervisor.guidance-logs.show', $log))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Supervisor/GuidanceLogs/Show')
+                ->where('canReview', false)
+                ->where('canComment', true));
+
+        $this->actingAs($coSupervisor)->post(route('supervisor.guidance-logs.comments.store', $log), [
+            'comment' => 'Seeded co-supervisor UI verification comment.',
+        ])->assertRedirect(route('supervisor.guidance-logs.show', $log));
+
+        $this->actingAs($coSupervisor)->post(route('supervisor.guidance-logs.review', $log), [
+            'decision' => GuidanceReviewDecisions::APPROVED,
+            'review_notes' => 'Should not be allowed.',
+        ])->assertForbidden();
+    }
+
+    public function test_dashboard_renders_role_aware_guidance_log_links(): void
+    {
+        [$studentUser] = $this->studentUser();
+        [$supervisorUser] = $this->lecturerUser(Department::factory()->create());
+        $admin = $this->adminForDepartment(Department::factory()->create());
+        $head = $this->departmentHeadForDepartment(Department::factory()->create());
+
+        $this->actingAs($studentUser)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('workflowLinks.1.routeName', 'guidance-logs.index'));
+
+        $this->actingAs($supervisorUser)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('workflowLinks.2.routeName', 'supervisor.guidance-logs.index'));
+
+        $this->actingAs($admin)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('workflowLinks.2.routeName', 'admin.guidance-logs.index'));
+
+        $this->actingAs($head)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('workflowLinks.2.routeName', 'admin.guidance-logs.index'));
     }
 
     public function test_admin_departemen_can_view_logs_for_own_department_students(): void

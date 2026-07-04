@@ -110,7 +110,7 @@ export default function Form({ guidanceLog = null, options = {} }) {
                                             <input className="rounded-md border-gray-300 text-sm shadow-sm focus:border-emerald-500 focus:ring-emerald-500" placeholder="Version label" value={link.version_label ?? ''} onChange={(e) => setLink(index, 'version_label', e.target.value)} />
                                             <input className="rounded-md border-gray-300 text-sm shadow-sm focus:border-emerald-500 focus:ring-emerald-500" placeholder="Notes" value={link.notes ?? ''} onChange={(e) => setLink(index, 'notes', e.target.value)} />
                                         </div>
-                                        {data.document_links.length > 1 && (
+                                        {data.document_links.length > 0 && (
                                             <button type="button" onClick={() => removeLink(index)} className="mt-3 text-sm font-semibold text-rose-700">Remove link</button>
                                         )}
                                     </div>
