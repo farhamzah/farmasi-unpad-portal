@@ -275,6 +275,176 @@ class ReportingExportTest extends TestCase
         );
     }
 
+    public function test_all_csv_exports_return_downloadable_csv_responses(): void
+    {
+        [$superAdmin] = $this->reportFixture();
+
+        foreach ([
+            route('admin.reports.events.export'),
+            route('admin.reports.registrations.export'),
+            route('admin.reports.attendance.export'),
+            route('admin.reports.zoom-attendance.export'),
+            route('admin.reports.guidance-logs.export'),
+        ] as $exportRoute) {
+            $response = $this->actingAs($superAdmin)->get($exportRoute);
+
+            $response->assertOk();
+            $this->assertStringContainsString('text/csv', $response->headers->get('content-type'));
+            $this->assertStringContainsString('attachment;', $response->headers->get('content-disposition'));
+        }
+    }
+
+    public function test_admin_csv_exports_do_not_leak_other_department_data(): void
+    {
+        [$admin, $ownDepartment] = $this->adminForDepartment();
+        $otherDepartment = Department::factory()->create(['name' => 'Departemen Leakage Other Dummy']);
+
+        $ownEvent = Event::factory()->published()->create([
+            'department_id' => $ownDepartment->id,
+            'title' => 'Own Department Export Event Dummy',
+        ]);
+        $otherEvent = Event::factory()->published()->create([
+            'department_id' => $otherDepartment->id,
+            'title' => 'Other Department Export Event Dummy',
+        ]);
+
+        $ownStudentUser = $this->userWithRole(UserRoles::MAHASISWA);
+        $ownStudent = Student::factory()->create([
+            'user_id' => $ownStudentUser->id,
+            'department_id' => $ownDepartment->id,
+            'student_number' => 'OWN-EXPORT-001',
+            'name' => 'Own Department Export Student',
+            'email' => $ownStudentUser->email,
+        ]);
+        $otherStudentUser = $this->userWithRole(UserRoles::MAHASISWA);
+        $otherStudent = Student::factory()->create([
+            'user_id' => $otherStudentUser->id,
+            'department_id' => $otherDepartment->id,
+            'student_number' => 'OTHER-EXPORT-001',
+            'name' => 'Other Department Export Student',
+            'email' => $otherStudentUser->email,
+        ]);
+
+        $ownLecturer = Lecturer::factory()->create(['department_id' => $ownDepartment->id]);
+        $otherLecturer = Lecturer::factory()->create(['department_id' => $otherDepartment->id]);
+
+        EventRegistration::factory()->create([
+            'event_id' => $ownEvent->id,
+            'student_id' => $ownStudent->id,
+            'primary_supervisor_id' => $ownLecturer->id,
+            'title' => 'Own Registration Export Dummy',
+        ]);
+        EventRegistration::factory()->create([
+            'event_id' => $otherEvent->id,
+            'student_id' => $otherStudent->id,
+            'primary_supervisor_id' => $otherLecturer->id,
+            'title' => 'Other Registration Export Dummy',
+        ]);
+
+        $ownSession = AttendanceSession::factory()->open()->create(['event_id' => $ownEvent->id]);
+        $otherSession = AttendanceSession::factory()->open()->create(['event_id' => $otherEvent->id]);
+        $ownRecord = AttendanceRecord::factory()->create([
+            'attendance_session_id' => $ownSession->id,
+            'event_id' => $ownEvent->id,
+            'user_id' => $ownStudentUser->id,
+            'student_id' => $ownStudent->id,
+        ]);
+        $otherRecord = AttendanceRecord::factory()->create([
+            'attendance_session_id' => $otherSession->id,
+            'event_id' => $otherEvent->id,
+            'user_id' => $otherStudentUser->id,
+            'student_id' => $otherStudent->id,
+        ]);
+
+        $ownReport = ZoomAttendanceReport::query()->create([
+            'event_id' => $ownEvent->id,
+            'attendance_session_id' => $ownSession->id,
+            'uploaded_by_user_id' => $admin->id,
+            'original_filename' => 'own-export.csv',
+            'status' => ZoomReportStatuses::PROCESSED,
+            'total_rows' => 1,
+            'matched_rows' => 1,
+            'unmatched_rows' => 0,
+        ]);
+        $otherReport = ZoomAttendanceReport::query()->create([
+            'event_id' => $otherEvent->id,
+            'attendance_session_id' => $otherSession->id,
+            'uploaded_by_user_id' => $admin->id,
+            'original_filename' => 'other-export.csv',
+            'status' => ZoomReportStatuses::PROCESSED,
+            'total_rows' => 1,
+            'matched_rows' => 1,
+            'unmatched_rows' => 0,
+        ]);
+        ZoomAttendanceReportRow::query()->create([
+            'zoom_attendance_report_id' => $ownReport->id,
+            'attendance_session_id' => $ownSession->id,
+            'event_id' => $ownEvent->id,
+            'name' => 'Own Zoom Export Dummy',
+            'email' => 'own.zoom.export@example.test',
+            'duration_minutes' => 60,
+            'match_status' => ZoomReportRowMatchStatuses::MATCHED,
+            'attendance_record_id' => $ownRecord->id,
+        ]);
+        ZoomAttendanceReportRow::query()->create([
+            'zoom_attendance_report_id' => $otherReport->id,
+            'attendance_session_id' => $otherSession->id,
+            'event_id' => $otherEvent->id,
+            'name' => 'Other Zoom Export Dummy',
+            'email' => 'other.zoom.export@example.test',
+            'duration_minutes' => 60,
+            'match_status' => ZoomReportRowMatchStatuses::MATCHED,
+            'attendance_record_id' => $otherRecord->id,
+        ]);
+
+        GuidanceLog::factory()->submitted()->create([
+            'student_id' => $ownStudent->id,
+            'created_by_user_id' => $ownStudentUser->id,
+            'topic' => 'Own Guidance Export Dummy',
+        ]);
+        GuidanceLog::factory()->submitted()->create([
+            'student_id' => $otherStudent->id,
+            'created_by_user_id' => $otherStudentUser->id,
+            'topic' => 'Other Guidance Export Dummy',
+        ]);
+
+        $expectations = [
+            route('admin.reports.events.export') => ['Own Department Export Event Dummy', 'Other Department Export Event Dummy'],
+            route('admin.reports.registrations.export') => ['Own Registration Export Dummy', 'Other Registration Export Dummy'],
+            route('admin.reports.attendance.export') => ['OWN-EXPORT-001', 'OTHER-EXPORT-001'],
+            route('admin.reports.zoom-attendance.export') => ['Own Zoom Export Dummy', 'Other Zoom Export Dummy'],
+            route('admin.reports.guidance-logs.export') => ['Own Guidance Export Dummy', 'Other Guidance Export Dummy'],
+        ];
+
+        foreach ($expectations as $exportRoute => [$ownText, $otherText]) {
+            $content = $this->actingAs($admin)->get($exportRoute)->streamedContent();
+
+            $this->assertStringContainsString($ownText, $content);
+            $this->assertStringNotContainsString($otherText, $content);
+        }
+    }
+
+    public function test_kepala_departemen_csv_exports_do_not_leak_other_department_data(): void
+    {
+        $department = Department::factory()->create();
+        $head = $this->departmentHeadForDepartment($department);
+
+        Event::factory()->published()->create([
+            'department_id' => $department->id,
+            'title' => 'Kadep Own Export Event Dummy',
+        ]);
+        Event::factory()->published()->create([
+            'title' => 'Kadep Other Export Event Dummy',
+        ]);
+
+        $content = $this->actingAs($head)
+            ->get(route('admin.reports.events.export'))
+            ->streamedContent();
+
+        $this->assertStringContainsString('Kadep Own Export Event Dummy', $content);
+        $this->assertStringNotContainsString('Kadep Other Export Event Dummy', $content);
+    }
+
     public function test_report_filters_do_not_break_pages(): void
     {
         [$superAdmin, $department, $event, $student, $lecturer] = $this->reportFixture();
