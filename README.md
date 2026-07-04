@@ -94,6 +94,24 @@ npm run build
 
 The test suite uses in-memory SQLite through `phpunit.xml`, while local development defaults to PostgreSQL in `.env.example`.
 
+## Pilot QA
+
+Before UAT or pilot verification, run:
+
+```bash
+php artisan migrate:fresh --seed
+php artisan test
+npm run build
+composer validate
+php artisan route:list
+```
+
+Pilot materials:
+
+- `docs/uat-scenarios.md` for role-based UAT scenarios.
+- `docs/pilot-readiness-checklist.md` for go/no-go readiness checks.
+- `docs/sop-quick-guide.md` for short operator guidance.
+
 ## Zoom Attendance CSV
 
 EPIC-04B supports manual Zoom participant report uploads as CSV for online and hybrid events. A dummy sample is available at `samples/zoom-report-sample.csv`. Supported headers include `Name`, `User Email` or `Email`, `Join Time`, `Leave Time`, and `Duration (Minutes)`.
