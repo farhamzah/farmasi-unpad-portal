@@ -1,4 +1,5 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import PageHeader from '@/Components/PageHeader';
 import { Head, Link, useForm } from '@inertiajs/react';
 
 const reportLinks = [
@@ -14,26 +15,18 @@ export function ReportLayout({ title, description, children }) {
     return (
         <AuthenticatedLayout
             header={
-                <div>
-                    <p className="text-sm font-medium text-emerald-700">
-                        Operational reporting
-                    </p>
-                    <h2 className="mt-1 text-2xl font-semibold leading-tight text-slate-950">
-                        {title}
-                    </h2>
-                    {description && (
-                        <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
-                            {description}
-                        </p>
-                    )}
-                </div>
+                <PageHeader
+                    eyebrow="Operational reporting"
+                    title={title}
+                    description={description}
+                />
             }
         >
             <Head title={title} />
 
             <div className="bg-slate-100 py-8">
                 <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                    <div className="mb-5 overflow-x-auto rounded-lg border border-slate-200 bg-white p-2 shadow-sm">
+                    <div className="mb-5 overflow-x-auto rounded-lg border border-slate-200 bg-white p-2 shadow-sm shadow-slate-200/60">
                         <div className="flex min-w-max gap-1">
                             {reportLinks.map(([label, routeName]) => (
                                 <Link
@@ -62,9 +55,9 @@ export function SummaryCards({ cards }) {
     return (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {cards.map((card) => (
-                <div
-                    key={card.label}
-                    className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm"
+            <div
+                key={card.label}
+                className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm shadow-slate-200/60"
                 >
                     <div className={`h-1.5 w-12 rounded ${card.accent}`} />
                     <p className="mt-4 text-3xl font-semibold text-slate-950">
@@ -127,7 +120,7 @@ export function FilterPanel({
     return (
         <form
             onSubmit={submit}
-            className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm"
+            className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm shadow-slate-200/60"
         >
             <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
                 {departments.length > 1 && (
@@ -232,7 +225,7 @@ export function FilterPanel({
 
 export function DataTable({ columns, rows, emptyTitle, emptyDescription }) {
     return (
-        <div className="mt-5 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
+        <div className="mt-5 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm shadow-slate-200/60">
             <div className="overflow-x-auto">
                 <table className="min-w-full divide-y divide-slate-200 text-sm">
                     <thead className="bg-slate-50">

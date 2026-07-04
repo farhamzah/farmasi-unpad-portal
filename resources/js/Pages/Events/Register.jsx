@@ -1,6 +1,8 @@
 import InputError from '@/Components/InputError';
 import InputLabel from '@/Components/InputLabel';
+import PageHeader from '@/Components/PageHeader';
 import PrimaryButton from '@/Components/PrimaryButton';
+import SectionCard from '@/Components/SectionCard';
 import TextInput from '@/Components/TextInput';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, useForm } from '@inertiajs/react';
@@ -25,16 +27,25 @@ export default function Register({ event }) {
 
     return (
         <AuthenticatedLayout
-            header={<h2 className="text-xl font-semibold text-slate-900">Register for {event.title}</h2>}
+            header={
+                <PageHeader
+                    eyebrow="Registrasi seminar"
+                    title={event.title}
+                    description="Isi data presentasi dan tautan dokumen. Pastikan akses Drive sudah diberikan kepada pembimbing dan admin departemen."
+                />
+            }
         >
             <Head title="Register seminar" />
 
-            <div className="py-8">
+            <div className="bg-slate-100 py-8">
                 <form onSubmit={submit} className="mx-auto max-w-3xl space-y-5 px-4 sm:px-6 lg:px-8">
-                    <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
+                    <SectionCard
+                        title="Data presentasi"
+                        description="Gunakan data dummy untuk pengujian awal. URL dokumen harus dapat diakses reviewer."
+                    >
                         <div className="space-y-4">
                             <div>
-                                <InputLabel htmlFor="title" value="Presentation title" />
+                                <InputLabel htmlFor="title" value="Judul presentasi" />
                                 <TextInput id="title" className="mt-1 block w-full" value={data.title} onChange={(e) => setData('title', e.target.value)} />
                                 <InputError message={errors.title} className="mt-2" />
                             </div>
@@ -52,7 +63,7 @@ export default function Register({ event }) {
                                 </select>
                             </div>
                             <div>
-                                <InputLabel htmlFor="abstract" value="Abstract" />
+                                <InputLabel htmlFor="abstract" value="Abstract / ringkasan" />
                                 <textarea
                                     id="abstract"
                                     className="mt-1 block min-h-28 w-full rounded-md border-gray-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500"
@@ -72,7 +83,7 @@ export default function Register({ event }) {
                                 </div>
                             </div>
                             <div>
-                                <InputLabel htmlFor="journal_url" value="Journal or article URL" />
+                                <InputLabel htmlFor="journal_url" value="Journal atau article URL" />
                                 <TextInput
                                     id="journal_url"
                                     className="mt-1 block w-full"
@@ -93,13 +104,15 @@ export default function Register({ event }) {
                                     <InputError message={errors.presentation_drive_link} className="mt-2" />
                                 </div>
                             </div>
-                            <p className="text-sm text-amber-700">
-                                Make sure Drive access is granted to supervisors and department admins.
+                            <p className="rounded-md bg-amber-50 p-3 text-sm text-amber-800">
+                                Pastikan akses Drive sudah diberikan kepada pembimbing dan admin departemen. Portal hanya menyimpan tautan, bukan file dokumen.
                             </p>
                         </div>
-                    </div>
+                    </SectionCard>
 
-                    <PrimaryButton disabled={processing}>Submit registration</PrimaryButton>
+                    <div className="flex justify-end">
+                        <PrimaryButton disabled={processing}>Submit registration</PrimaryButton>
+                    </div>
                 </form>
             </div>
         </AuthenticatedLayout>

@@ -1,14 +1,9 @@
 import PrimaryButton from '@/Components/PrimaryButton';
+import PageHeader from '@/Components/PageHeader';
+import SectionCard from '@/Components/SectionCard';
+import StatusBadge from '@/Components/StatusBadge';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link, useForm } from '@inertiajs/react';
-
-const badgeClass = (status) => {
-    if (status === 'approved') return 'bg-emerald-100 text-emerald-800';
-    if (status === 'submitted') return 'bg-sky-100 text-sky-800';
-    if (status === 'revision_requested') return 'bg-amber-100 text-amber-900';
-    if (status === 'cancelled') return 'bg-rose-100 text-rose-800';
-    return 'bg-slate-100 text-slate-700';
-};
 
 export default function Show({ guidanceLog, canEdit = false, canSubmit = false }) {
     const submitForm = useForm({});
@@ -18,21 +13,33 @@ export default function Show({ guidanceLog, canEdit = false, canSubmit = false }
     };
 
     return (
-        <AuthenticatedLayout header={<h2 className="text-xl font-semibold text-slate-900">Guidance log detail</h2>}>
+        <AuthenticatedLayout
+            header={
+                <PageHeader
+                    eyebrow="Detail logbook"
+                    title={guidanceLog.topic}
+                    description={`${guidanceLog.student} - ${guidanceLog.study_program}`}
+                    meta={
+                        <div className="flex flex-wrap gap-2">
+                            <StatusBadge value={guidanceLog.status} />
+                            <StatusBadge value={guidanceLog.meeting_mode} />
+                        </div>
+                    }
+                />
+            }
+        >
             <Head title={guidanceLog.topic} />
 
-            <div className="py-8">
+            <div className="bg-slate-100 py-8">
                 <div className="mx-auto max-w-5xl space-y-6 px-4 sm:px-6 lg:px-8">
-                    <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+                    <SectionCard>
                         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                             <div>
-                                <p className="text-sm font-semibold text-emerald-700">{guidanceLog.meeting_date} | {guidanceLog.meeting_mode}</p>
-                                <h3 className="mt-1 text-2xl font-semibold text-slate-950">{guidanceLog.topic}</h3>
-                                <p className="mt-2 text-sm text-slate-600">{guidanceLog.student} - {guidanceLog.study_program}</p>
+                                <p className="text-sm font-semibold text-emerald-700">{guidanceLog.meeting_date}</p>
+                                <h3 className="mt-1 text-xl font-semibold text-slate-950">Ringkasan bimbingan</h3>
+                                <p className="mt-2 text-sm text-slate-600">Status dan aksi logbook mahasiswa.</p>
                             </div>
-                            <span className={`w-fit rounded-full px-3 py-1 text-xs font-semibold ${badgeClass(guidanceLog.status)}`}>
-                                {guidanceLog.status}
-                            </span>
+                            <StatusBadge value={guidanceLog.status} />
                         </div>
                         <div className="mt-5 flex flex-wrap gap-3">
                             {canEdit && (
@@ -44,7 +51,7 @@ export default function Show({ guidanceLog, canEdit = false, canSubmit = false }
                                 <PrimaryButton onClick={submitLog} disabled={submitForm.processing}>Submit to supervisor</PrimaryButton>
                             )}
                         </div>
-                    </section>
+                    </SectionCard>
 
                     <section className="grid gap-4 lg:grid-cols-2">
                         <TextBlock title="Summary" value={guidanceLog.summary} />
@@ -53,15 +60,14 @@ export default function Show({ guidanceLog, canEdit = false, canSubmit = false }
                         <TextBlock title="Deadline" value={guidanceLog.deadline || '-'} />
                     </section>
 
-                    <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
-                        <h3 className="text-base font-semibold text-slate-950">Review status</h3>
+                    <SectionCard title="Review status">
                         <div className="mt-3 grid gap-3 text-sm sm:grid-cols-3">
                             <p><span className="font-semibold text-slate-900">Submitted:</span> {guidanceLog.submitted_at || '-'}</p>
                             <p><span className="font-semibold text-slate-900">Reviewed:</span> {guidanceLog.reviewed_at || '-'}</p>
                             <p><span className="font-semibold text-slate-900">Reviewer:</span> {guidanceLog.reviewed_by || '-'}</p>
                         </div>
                         {guidanceLog.review_notes && <p className="mt-3 rounded-md bg-amber-50 p-3 text-sm text-amber-800">{guidanceLog.review_notes}</p>}
-                    </section>
+                    </SectionCard>
 
                     <DocumentLinks links={guidanceLog.document_links} />
                     <Comments comments={guidanceLog.comments} />
@@ -77,18 +83,15 @@ export default function Show({ guidanceLog, canEdit = false, canSubmit = false }
 
 function TextBlock({ title, value }) {
     return (
-        <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
-            <h3 className="text-base font-semibold text-slate-950">{title}</h3>
+        <SectionCard title={title}>
             <p className="mt-2 whitespace-pre-line text-sm leading-6 text-slate-600">{value}</p>
-        </div>
+        </SectionCard>
     );
 }
 
 function DocumentLinks({ links = [] }) {
     return (
-        <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
-            <h3 className="text-base font-semibold text-slate-950">Document links</h3>
-            <p className="mt-2 text-sm text-amber-700">Drive access is managed outside this portal.</p>
+        <SectionCard title="Document links" description="Drive access is managed outside this portal. Pastikan pembimbing/admin sudah diberi akses.">
             <div className="mt-4 space-y-3">
                 {links.map((link) => (
                     <a key={link.id} href={link.drive_url} target="_blank" rel="noreferrer" className="block rounded-md border border-slate-200 p-3 text-sm hover:border-emerald-200 hover:bg-emerald-50">
@@ -98,14 +101,13 @@ function DocumentLinks({ links = [] }) {
                 ))}
                 {links.length === 0 && <p className="text-sm text-slate-600">No document links.</p>}
             </div>
-        </section>
+        </SectionCard>
     );
 }
 
 function Comments({ comments = [] }) {
     return (
-        <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
-            <h3 className="text-base font-semibold text-slate-950">Comments</h3>
+        <SectionCard title="Comments">
             <div className="mt-4 space-y-3">
                 {comments.map((comment) => (
                     <div key={comment.id} className="rounded-md bg-slate-50 p-3 text-sm">
@@ -115,6 +117,6 @@ function Comments({ comments = [] }) {
                 ))}
                 {comments.length === 0 && <p className="text-sm text-slate-600">No comments yet.</p>}
             </div>
-        </section>
+        </SectionCard>
     );
 }
