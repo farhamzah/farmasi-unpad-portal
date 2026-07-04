@@ -376,13 +376,13 @@ class GuidanceLogbookTest extends TestCase
             ->get(route('dashboard'))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->where('workflowLinks.2.routeName', 'admin.guidance-logs.index'));
+                ->where('workflowLinks.3.routeName', 'admin.guidance-logs.index'));
 
         $this->actingAs($head)
             ->get(route('dashboard'))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->where('workflowLinks.2.routeName', 'admin.guidance-logs.index'));
+                ->where('workflowLinks.3.routeName', 'admin.guidance-logs.index'));
     }
 
     public function test_admin_departemen_can_view_logs_for_own_department_students(): void

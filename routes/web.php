@@ -8,6 +8,8 @@ use App\Http\Controllers\Admin\EventFlyerController;
 use App\Http\Controllers\Admin\EventZoomReportController;
 use App\Http\Controllers\Admin\FlyerTemplateController;
 use App\Http\Controllers\Admin\GuidanceLogController as AdminGuidanceLogController;
+use App\Http\Controllers\Admin\ReportController;
+use App\Http\Controllers\Admin\ReportExportController;
 use App\Http\Controllers\Admin\ZoomReportRowController;
 use App\Http\Controllers\Approval\DepartmentHeadApprovalController;
 use App\Http\Controllers\Approval\SupervisorApprovalController;
@@ -24,6 +26,7 @@ use App\Models\Lecturer;
 use App\Models\Role;
 use App\Models\Student;
 use App\Models\StudyProgram;
+use App\Support\OperationalReports;
 use App\Support\UserRoles;
 use Illuminate\Foundation\Application;
 use Illuminate\Http\Request;
@@ -54,6 +57,14 @@ Route::get('/dashboard', function (Request $request) {
             'label' => 'Admin events',
             'routeName' => 'admin.events.index',
             'description' => 'Create and manage events for your department scope.',
+        ];
+    }
+
+    if ($user->hasAnyRole([UserRoles::SUPER_ADMIN_FAKULTAS, UserRoles::ADMIN_DEPARTEMEN, UserRoles::KEPALA_DEPARTEMEN])) {
+        $workflowLinks[] = [
+            'label' => 'Operational reports',
+            'routeName' => 'admin.reports.index',
+            'description' => 'Review operational recaps and export scoped CSV reports.',
         ];
     }
 
@@ -124,6 +135,9 @@ Route::get('/dashboard', function (Request $request) {
             ])
             ->values(),
         'manageableDepartmentIds' => $user->manageableDepartmentIds(),
+        'reportSummary' => $user->hasAnyRole([UserRoles::SUPER_ADMIN_FAKULTAS, UserRoles::ADMIN_DEPARTEMEN, UserRoles::KEPALA_DEPARTEMEN])
+            ? OperationalReports::summary($user)
+            : null,
         'workflowLinks' => $workflowLinks,
     ]);
 })->middleware(['auth', 'verified'])->name('dashboard');
@@ -203,6 +217,23 @@ Route::middleware('auth')->group(function () {
     Route::post('/admin/zoom-report-rows/{row}/ignore', [ZoomReportRowController::class, 'ignore'])
         ->middleware('role:super_admin_fakultas,admin_departemen')
         ->name('admin.zoom-report-rows.ignore');
+
+    Route::prefix('/admin/reports')
+        ->middleware('role:super_admin_fakultas,admin_departemen,kepala_departemen')
+        ->name('admin.reports.')
+        ->group(function () {
+            Route::get('/', [ReportController::class, 'index'])->name('index');
+            Route::get('/events', [ReportController::class, 'events'])->name('events');
+            Route::get('/events/export', [ReportExportController::class, 'events'])->name('events.export');
+            Route::get('/registrations', [ReportController::class, 'registrations'])->name('registrations');
+            Route::get('/registrations/export', [ReportExportController::class, 'registrations'])->name('registrations.export');
+            Route::get('/attendance', [ReportController::class, 'attendance'])->name('attendance');
+            Route::get('/attendance/export', [ReportExportController::class, 'attendance'])->name('attendance.export');
+            Route::get('/zoom-attendance', [ReportController::class, 'zoomAttendance'])->name('zoom-attendance');
+            Route::get('/zoom-attendance/export', [ReportExportController::class, 'zoomAttendance'])->name('zoom-attendance.export');
+            Route::get('/guidance-logs', [ReportController::class, 'guidanceLogs'])->name('guidance-logs');
+            Route::get('/guidance-logs/export', [ReportExportController::class, 'guidanceLogs'])->name('guidance-logs.export');
+        });
 
     Route::get('/admin/guidance-logs', [AdminGuidanceLogController::class, 'index'])
         ->middleware('role:super_admin_fakultas,admin_departemen,kepala_departemen')
