@@ -1,6 +1,10 @@
+import EmptyState from '@/Components/EmptyState';
 import InputError from '@/Components/InputError';
 import InputLabel from '@/Components/InputLabel';
+import PageHeader from '@/Components/PageHeader';
 import PrimaryButton from '@/Components/PrimaryButton';
+import SectionCard from '@/Components/SectionCard';
+import StatusBadge from '@/Components/StatusBadge';
 import TextInput from '@/Components/TextInput';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link, useForm } from '@inertiajs/react';
@@ -19,22 +23,10 @@ const formatDate = (value) => {
 
 const formatWindow = (opensAt, closesAt) => {
     if (!opensAt && !closesAt) {
-        return 'No time window';
+        return 'Tidak ada jendela waktu';
     }
 
     return `${formatDate(opensAt)} - ${formatDate(closesAt)}`;
-};
-
-const statusClass = (status) => {
-    if (['open', 'checked_in', 'checked_out', 'valid', 'manual_valid'].includes(status)) {
-        return 'bg-emerald-100 text-emerald-800';
-    }
-
-    if (['needs_review', 'draft'].includes(status)) {
-        return 'bg-amber-100 text-amber-900';
-    }
-
-    return 'bg-slate-100 text-slate-700';
 };
 
 export default function Attendance({ event, session = null, record = null }) {
@@ -49,7 +41,7 @@ export default function Attendance({ event, session = null, record = null }) {
         setLocationMessage('');
 
         if (!('geolocation' in navigator)) {
-            setLocationMessage('Browser does not support location capture.');
+            setLocationMessage('Browser tidak mendukung pengambilan lokasi.');
             return;
         }
 
@@ -60,9 +52,9 @@ export default function Attendance({ event, session = null, record = null }) {
                     latitude: position.coords.latitude.toFixed(7),
                     longitude: position.coords.longitude.toFixed(7),
                 });
-                setLocationMessage('Location captured.');
+                setLocationMessage('Lokasi berhasil diambil.');
             },
-            () => setLocationMessage('Location capture was denied or unavailable.'),
+            () => setLocationMessage('Izin lokasi ditolak atau lokasi tidak tersedia. Jika event mewajibkan lokasi, presensi bisa masuk status perlu review.'),
             { enableHighAccuracy: true, timeout: 8000 },
         );
     };
@@ -78,13 +70,30 @@ export default function Attendance({ event, session = null, record = null }) {
 
     return (
         <AuthenticatedLayout
-            header={<h2 className="text-xl font-semibold text-slate-900">Event attendance</h2>}
+            header={
+                <PageHeader
+                    eyebrow="Presensi peserta"
+                    title="Check-in Event"
+                    description={event.title}
+                    actions={
+                        <Link href={route('events.show', event.id)} className="inline-flex rounded-md border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+                            Detail Event
+                        </Link>
+                    }
+                    meta={
+                        <div className="flex flex-wrap gap-2">
+                            <StatusBadge value={event.mode} />
+                            <StatusBadge value={session?.status || 'no session'} />
+                        </div>
+                    }
+                />
+            }
         >
             <Head title={`Attendance - ${event.title}`} />
 
-            <div className="py-8">
-                <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-                    <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+            <div className="bg-slate-100 py-8">
+                <div className="mx-auto max-w-4xl space-y-6 px-4 sm:px-6 lg:px-8">
+                    <SectionCard title="Ringkasan Event" description="Gunakan halaman ini hanya untuk presensi pribadi Anda.">
                         <p className="text-sm font-semibold text-emerald-700">{event.department}</p>
                         <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                             <div>
@@ -93,34 +102,27 @@ export default function Attendance({ event, session = null, record = null }) {
                                     {formatDate(event.starts_at)} | {event.mode} | {event.location || '-'}
                                 </p>
                             </div>
-                            <span className={`w-fit rounded-full px-3 py-1 text-xs font-semibold ${statusClass(session?.status || 'closed')}`}>
-                                {session?.status || 'no session'}
-                            </span>
+                            <StatusBadge value={session?.status || 'no session'} />
                         </div>
-                    </section>
+                    </SectionCard>
 
                     {!session && (
-                        <section className="mt-6 rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
-                            <h3 className="text-base font-semibold text-slate-950">Attendance is not open yet</h3>
-                            <p className="mt-1 text-sm text-slate-600">
-                                The admin has not created an attendance session for this event.
-                            </p>
-                        </section>
+                        <EmptyState
+                            title="Sesi presensi belum tersedia"
+                            description="Admin belum membuat atau membuka sesi presensi untuk event ini. Cek kembali saat event berlangsung."
+                        />
                     )}
 
                     {session && (
-                        <section className="mt-6 rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+                        <SectionCard title={session.title} description={`Jendela check-in: ${formatWindow(session.opens_at, session.closes_at)}`}>
                             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                                 <div>
-                                    <h3 className="text-base font-semibold text-slate-950">{session.title}</h3>
-                                    <p className="mt-1 text-sm text-slate-600">
-                                        Check-in window: {formatWindow(session.opens_at, session.closes_at)}
+                                    <p className="text-sm leading-6 text-slate-600">
+                                        Masukkan token yang diberikan panitia. Jika validasi lokasi aktif, izinkan browser mengambil lokasi sebelum check-in.
                                     </p>
                                 </div>
                                 {record && (
-                                    <span className={`w-fit rounded-full px-3 py-1 text-xs font-semibold ${statusClass(record.status)}`}>
-                                        {record.status}
-                                    </span>
+                                    <StatusBadge value={record.status} />
                                 )}
                             </div>
 
@@ -135,12 +137,12 @@ export default function Attendance({ event, session = null, record = null }) {
                                         <p className="mt-1 text-slate-900">{formatDate(record.check_out_at)}</p>
                                     </div>
                                     <div>
-                                        <p className="font-medium text-slate-500">Location validation</p>
-                                        <p className="mt-1 text-slate-900">{record.location_valid === null ? '-' : record.location_valid ? 'Valid' : 'Needs review'}</p>
+                                        <p className="font-medium text-slate-500">Validasi lokasi</p>
+                                        <p className="mt-1 text-slate-900">{record.location_valid === null ? '-' : record.location_valid ? 'Valid' : 'Perlu review'}</p>
                                     </div>
                                     <div>
-                                        <p className="font-medium text-slate-500">IP validation</p>
-                                        <p className="mt-1 text-slate-900">{record.ip_valid === null ? '-' : record.ip_valid ? 'Valid' : 'Needs review'}</p>
+                                        <p className="font-medium text-slate-500">Validasi IP</p>
+                                        <p className="mt-1 text-slate-900">{record.ip_valid === null ? '-' : record.ip_valid ? 'Valid' : 'Perlu review'}</p>
                                     </div>
                                     {record.validation_notes && (
                                         <p className="rounded-md bg-amber-50 p-3 text-amber-800 sm:col-span-2">
@@ -151,13 +153,16 @@ export default function Attendance({ event, session = null, record = null }) {
                             ) : (
                                 <form onSubmit={checkIn} className="mt-5 space-y-4">
                                     <div>
-                                        <InputLabel htmlFor="token" value="Attendance token" />
+                                        <InputLabel htmlFor="token" value="Token presensi" />
                                         <TextInput
                                             id="token"
                                             className="mt-1 block w-full min-w-0 sm:max-w-sm"
                                             value={data.token}
                                             onChange={(e) => setData('token', e.target.value)}
                                         />
+                                        <p className="mt-2 text-xs leading-5 text-slate-500">
+                                            Token bisa berubah jika admin melakukan rotate. Gunakan token terbaru dari panitia.
+                                        </p>
                                         <InputError message={errors.token || errors.attendance_session || errors.attendance_record} className="mt-2" />
                                     </div>
 
@@ -186,14 +191,14 @@ export default function Attendance({ event, session = null, record = null }) {
                                                 onClick={captureLocation}
                                                 className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
                                             >
-                                                Capture location
+                                                Ambil Lokasi
                                             </button>
                                         </div>
                                     </div>
                                     {locationMessage && <p className="text-sm text-slate-600">{locationMessage}</p>}
                                     <InputError message={errors.latitude || errors.longitude} />
 
-                                    <PrimaryButton disabled={processing}>Check in</PrimaryButton>
+                                    <PrimaryButton disabled={processing}>{processing ? 'Memproses...' : 'Check in'}</PrimaryButton>
                                 </form>
                             )}
 
@@ -210,12 +215,8 @@ export default function Attendance({ event, session = null, record = null }) {
                                     <InputError message={errors.attendance_session || errors.attendance_record} className="mt-2" />
                                 </div>
                             )}
-                        </section>
+                        </SectionCard>
                     )}
-
-                    <Link href={route('events.show', event.id)} className="mt-5 inline-flex text-sm font-semibold text-emerald-700 hover:text-emerald-900">
-                        Back to event detail
-                    </Link>
                 </div>
             </div>
         </AuthenticatedLayout>

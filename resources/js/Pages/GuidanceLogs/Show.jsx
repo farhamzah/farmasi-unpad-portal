@@ -48,22 +48,22 @@ export default function Show({ guidanceLog, canEdit = false, canSubmit = false }
                                 </Link>
                             )}
                             {canSubmit && (
-                                <PrimaryButton onClick={submitLog} disabled={submitForm.processing}>Submit to supervisor</PrimaryButton>
+                                    <PrimaryButton onClick={submitLog} disabled={submitForm.processing}>{submitForm.processing ? 'Mengirim...' : 'Submit ke Pembimbing'}</PrimaryButton>
                             )}
                         </div>
                     </SectionCard>
 
                     <section className="grid gap-4 lg:grid-cols-2">
-                        <TextBlock title="Summary" value={guidanceLog.summary} />
-                        <TextBlock title="Supervisor direction" value={guidanceLog.supervisor_direction || '-'} />
-                        <TextBlock title="Action items" value={guidanceLog.action_items || '-'} />
+                        <TextBlock title="Ringkasan" value={guidanceLog.summary} />
+                        <TextBlock title="Arahan pembimbing" value={guidanceLog.supervisor_direction || '-'} />
+                        <TextBlock title="Action item" value={guidanceLog.action_items || '-'} />
                         <TextBlock title="Deadline" value={guidanceLog.deadline || '-'} />
                     </section>
 
-                    <SectionCard title="Review status">
+                    <SectionCard title="Status Review" description="Setelah disubmit, keputusan dan catatan pembimbing akan muncul di sini.">
                         <div className="mt-3 grid gap-3 text-sm sm:grid-cols-3">
                             <p><span className="font-semibold text-slate-900">Submitted:</span> {guidanceLog.submitted_at || '-'}</p>
-                            <p><span className="font-semibold text-slate-900">Reviewed:</span> {guidanceLog.reviewed_at || '-'}</p>
+                            <p><span className="font-semibold text-slate-900">Direview:</span> {guidanceLog.reviewed_at || '-'}</p>
                             <p><span className="font-semibold text-slate-900">Reviewer:</span> {guidanceLog.reviewed_by || '-'}</p>
                         </div>
                         {guidanceLog.review_notes && <p className="mt-3 rounded-md bg-amber-50 p-3 text-sm text-amber-800">{guidanceLog.review_notes}</p>}
@@ -73,7 +73,7 @@ export default function Show({ guidanceLog, canEdit = false, canSubmit = false }
                     <Comments comments={guidanceLog.comments} />
 
                     <Link href={route('guidance-logs.index')} className="inline-flex text-sm font-semibold text-emerald-700 hover:text-emerald-900">
-                        Back to guidance logs
+                        Kembali ke Logbook
                     </Link>
                 </div>
             </div>
@@ -91,7 +91,7 @@ function TextBlock({ title, value }) {
 
 function DocumentLinks({ links = [] }) {
     return (
-        <SectionCard title="Document links" description="Drive access is managed outside this portal. Pastikan pembimbing/admin sudah diberi akses.">
+        <SectionCard title="Link Dokumen" description="Akses Drive dikelola di luar portal. Pastikan pembimbing/admin sudah diberi akses.">
             <div className="mt-4 space-y-3">
                 {links.map((link) => (
                     <a key={link.id} href={link.drive_url} target="_blank" rel="noreferrer" className="block rounded-md border border-slate-200 p-3 text-sm hover:border-emerald-200 hover:bg-emerald-50">
@@ -99,7 +99,7 @@ function DocumentLinks({ links = [] }) {
                         <span className="mt-1 block text-slate-600">{link.document_type} {link.version_label ? `| ${link.version_label}` : ''}</span>
                     </a>
                 ))}
-                {links.length === 0 && <p className="text-sm text-slate-600">No document links.</p>}
+                {links.length === 0 && <p className="text-sm text-slate-600">Belum ada link dokumen.</p>}
             </div>
         </SectionCard>
     );
@@ -107,7 +107,7 @@ function DocumentLinks({ links = [] }) {
 
 function Comments({ comments = [] }) {
     return (
-        <SectionCard title="Comments">
+        <SectionCard title="Komentar">
             <div className="mt-4 space-y-3">
                 {comments.map((comment) => (
                     <div key={comment.id} className="rounded-md bg-slate-50 p-3 text-sm">
@@ -115,7 +115,7 @@ function Comments({ comments = [] }) {
                         <p className="mt-1 whitespace-pre-line text-slate-600">{comment.comment}</p>
                     </div>
                 ))}
-                {comments.length === 0 && <p className="text-sm text-slate-600">No comments yet.</p>}
+                {comments.length === 0 && <p className="text-sm text-slate-600">Belum ada komentar.</p>}
             </div>
         </SectionCard>
     );

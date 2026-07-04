@@ -1,10 +1,12 @@
 import Checkbox from '@/Components/Checkbox';
 import InputError from '@/Components/InputError';
 import InputLabel from '@/Components/InputLabel';
+import PageHeader from '@/Components/PageHeader';
 import PrimaryButton from '@/Components/PrimaryButton';
+import SectionCard from '@/Components/SectionCard';
 import TextInput from '@/Components/TextInput';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { Head, useForm } from '@inertiajs/react';
+import { Head, Link, useForm } from '@inertiajs/react';
 
 export default function Create() {
     const { data, setData, post, processing, errors } = useForm({
@@ -22,16 +24,30 @@ export default function Create() {
 
     return (
         <AuthenticatedLayout
-            header={<h2 className="text-xl font-semibold text-slate-900">Create flyer template</h2>}
+            header={
+                <PageHeader
+                    eyebrow="Template flyer"
+                    title="Buat Template Flyer"
+                    description="Simpan konfigurasi layout sederhana untuk preview flyer event."
+                    actions={
+                        <Link href={route('admin.flyer-templates.index')} className="inline-flex rounded-md border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+                            Kembali
+                        </Link>
+                    }
+                />
+            }
         >
-            <Head title="Create flyer template" />
+            <Head title="Buat Template Flyer" />
 
-            <div className="py-8">
+            <div className="bg-slate-100 py-8">
                 <form onSubmit={submit} className="mx-auto max-w-3xl space-y-5 px-4 sm:px-6 lg:px-8">
-                    <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
+                    <SectionCard
+                        title="Informasi Template"
+                        description="Gunakan nama dan kode yang mudah dikenali. Layout config tetap JSON ringan untuk fondasi awal."
+                    >
                         <div className="space-y-4">
                             <div>
-                                <InputLabel htmlFor="name" value="Name" />
+                                <InputLabel htmlFor="name" value="Nama template" />
                                 <TextInput
                                     id="name"
                                     className="mt-1 block w-full"
@@ -42,7 +58,7 @@ export default function Create() {
                             </div>
 
                             <div>
-                                <InputLabel htmlFor="code" value="Code" />
+                                <InputLabel htmlFor="code" value="Kode unik" />
                                 <TextInput
                                     id="code"
                                     className="mt-1 block w-full"
@@ -53,7 +69,7 @@ export default function Create() {
                             </div>
 
                             <div>
-                                <InputLabel htmlFor="description" value="Description" />
+                                <InputLabel htmlFor="description" value="Deskripsi" />
                                 <textarea
                                     id="description"
                                     className="mt-1 block min-h-24 w-full rounded-md border-gray-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500"
@@ -72,6 +88,9 @@ export default function Create() {
                                     onChange={(e) => setData('layout_config', e.target.value)}
                                 />
                                 <InputError message={errors.layout_config} className="mt-2" />
+                                <p className="mt-2 text-xs leading-5 text-slate-500">
+                                    Saat ini config dipakai sebagai metadata template. Preview flyer tetap dihasilkan dari data event.
+                                </p>
                             </div>
 
                             <label className="flex items-center gap-2 text-sm text-slate-700">
@@ -79,12 +98,12 @@ export default function Create() {
                                     checked={data.is_active}
                                     onChange={(e) => setData('is_active', e.target.checked)}
                                 />
-                                Active template
+                                Template aktif
                             </label>
                         </div>
-                    </div>
+                    </SectionCard>
 
-                    <PrimaryButton disabled={processing}>Create template</PrimaryButton>
+                    <PrimaryButton disabled={processing}>{processing ? 'Menyimpan...' : 'Simpan Template'}</PrimaryButton>
                 </form>
             </div>
         </AuthenticatedLayout>

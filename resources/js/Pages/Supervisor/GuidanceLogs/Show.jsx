@@ -1,14 +1,11 @@
+import EmptyState from '@/Components/EmptyState';
 import InputError from '@/Components/InputError';
+import PageHeader from '@/Components/PageHeader';
 import PrimaryButton from '@/Components/PrimaryButton';
+import SectionCard from '@/Components/SectionCard';
+import StatusBadge from '@/Components/StatusBadge';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link, useForm } from '@inertiajs/react';
-
-const badgeClass = (status) => {
-    if (status === 'approved') return 'bg-emerald-100 text-emerald-800';
-    if (status === 'submitted') return 'bg-sky-100 text-sky-800';
-    if (status === 'revision_requested') return 'bg-amber-100 text-amber-900';
-    return 'bg-slate-100 text-slate-700';
-};
 
 export default function Show({ guidanceLog, canReview = false, canComment = false }) {
     const reviewForm = useForm({ decision: 'approved', review_notes: '' });
@@ -28,48 +25,65 @@ export default function Show({ guidanceLog, canReview = false, canComment = fals
     };
 
     return (
-        <AuthenticatedLayout header={<h2 className="text-xl font-semibold text-slate-900">Guidance review detail</h2>}>
+        <AuthenticatedLayout
+            header={
+                <PageHeader
+                    eyebrow="Review logbook"
+                    title={guidanceLog.topic}
+                    description={`${guidanceLog.student} - ${guidanceLog.department}`}
+                    actions={
+                        <Link href={route('supervisor.guidance-logs.index')} className="inline-flex rounded-md border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+                            Kembali
+                        </Link>
+                    }
+                    meta={
+                        <div className="flex flex-wrap gap-2">
+                            <StatusBadge value={guidanceLog.status} />
+                            <StatusBadge value={guidanceLog.meeting_mode} />
+                        </div>
+                    }
+                />
+            }
+        >
             <Head title={guidanceLog.topic} />
 
-            <div className="py-8">
+            <div className="bg-slate-100 py-8">
                 <div className="mx-auto max-w-5xl space-y-6 px-4 sm:px-6 lg:px-8">
-                    <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+                    <SectionCard title="Ringkasan Logbook" description="Detail catatan bimbingan yang dikirim mahasiswa untuk review.">
                         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                             <div>
                                 <p className="text-sm font-semibold text-emerald-700">{guidanceLog.student} - {guidanceLog.department}</p>
                                 <h3 className="mt-1 text-2xl font-semibold text-slate-950">{guidanceLog.topic}</h3>
                                 <p className="mt-2 text-sm text-slate-600">{guidanceLog.meeting_date} | {guidanceLog.meeting_mode}</p>
                             </div>
-                            <span className={`w-fit rounded-full px-3 py-1 text-xs font-semibold ${badgeClass(guidanceLog.status)}`}>{guidanceLog.status}</span>
+                            <StatusBadge value={guidanceLog.status} />
                         </div>
-                    </section>
+                    </SectionCard>
 
                     <section className="grid gap-4 lg:grid-cols-2">
-                        <TextBlock title="Summary" value={guidanceLog.summary} />
-                        <TextBlock title="Supervisor direction" value={guidanceLog.supervisor_direction || '-'} />
-                        <TextBlock title="Action items" value={guidanceLog.action_items || '-'} />
+                        <TextBlock title="Ringkasan" value={guidanceLog.summary} />
+                        <TextBlock title="Arahan pembimbing" value={guidanceLog.supervisor_direction || '-'} />
+                        <TextBlock title="Action item" value={guidanceLog.action_items || '-'} />
                         <TextBlock title="Deadline" value={guidanceLog.deadline || '-'} />
                     </section>
 
                     {canReview && (
-                        <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
-                            <h3 className="text-base font-semibold text-slate-950">Review decision</h3>
+                        <SectionCard title="Keputusan Review" description="Pembimbing utama dapat approve atau meminta revisi. Co-supervisor dapat memberi komentar jika diizinkan policy.">
                             <form onSubmit={review} className="mt-4 space-y-3">
                                 <select className="w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-emerald-500 focus:ring-emerald-500 sm:max-w-xs" value={reviewForm.data.decision} onChange={(e) => reviewForm.setData('decision', e.target.value)}>
                                     <option value="approved">Approve</option>
-                                    <option value="revision_requested">Request revision</option>
+                                    <option value="revision_requested">Minta revisi</option>
                                 </select>
-                                <textarea rows="3" className="w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-emerald-500 focus:ring-emerald-500" placeholder="Review notes" value={reviewForm.data.review_notes} onChange={(e) => reviewForm.setData('review_notes', e.target.value)} />
+                                <textarea rows="3" className="w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-emerald-500 focus:ring-emerald-500" placeholder="Catatan review" value={reviewForm.data.review_notes} onChange={(e) => reviewForm.setData('review_notes', e.target.value)} />
                                 <InputError message={reviewForm.errors.review_notes || reviewForm.errors.decision} />
-                                <PrimaryButton disabled={reviewForm.processing}>Record decision</PrimaryButton>
+                                <PrimaryButton disabled={reviewForm.processing}>{reviewForm.processing ? 'Menyimpan...' : 'Simpan Keputusan'}</PrimaryButton>
                             </form>
-                        </section>
+                        </SectionCard>
                     )}
 
                     <DocumentLinks links={guidanceLog.document_links} />
 
-                    <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
-                        <h3 className="text-base font-semibold text-slate-950">Comments</h3>
+                    <SectionCard title="Komentar" description="Komentar tersimpan sebagai jejak review bimbingan.">
                         <div className="mt-4 space-y-3">
                             {guidanceLog.comments.map((item) => (
                                 <div key={item.id} className="rounded-md bg-slate-50 p-3 text-sm">
@@ -77,22 +91,20 @@ export default function Show({ guidanceLog, canReview = false, canComment = fals
                                     <p className="mt-1 whitespace-pre-line text-slate-600">{item.comment}</p>
                                 </div>
                             ))}
-                            {guidanceLog.comments.length === 0 && <p className="text-sm text-slate-600">No comments yet.</p>}
+                            {guidanceLog.comments.length === 0 && <EmptyState title="Belum ada komentar" description="Tambahkan komentar jika ada catatan untuk mahasiswa." />}
                         </div>
                         {canComment && (
                             <form onSubmit={comment} className="mt-4 space-y-3">
-                                <textarea rows="3" className="w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-emerald-500 focus:ring-emerald-500" placeholder="Add comment" value={commentForm.data.comment} onChange={(e) => commentForm.setData('comment', e.target.value)} />
+                                <textarea rows="3" className="w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-emerald-500 focus:ring-emerald-500" placeholder="Tambah komentar" value={commentForm.data.comment} onChange={(e) => commentForm.setData('comment', e.target.value)} />
                                 <label className="flex items-center gap-2 text-sm text-slate-600">
                                     <input type="checkbox" checked={commentForm.data.is_internal} onChange={(e) => commentForm.setData('is_internal', e.target.checked)} />
-                                    Internal note
+                                    Catatan internal
                                 </label>
                                 <InputError message={commentForm.errors.comment} />
-                                <PrimaryButton disabled={commentForm.processing}>Add comment</PrimaryButton>
+                                <PrimaryButton disabled={commentForm.processing}>{commentForm.processing ? 'Menyimpan...' : 'Tambah Komentar'}</PrimaryButton>
                             </form>
                         )}
-                    </section>
-
-                    <Link href={route('supervisor.guidance-logs.index')} className="inline-flex text-sm font-semibold text-emerald-700 hover:text-emerald-900">Back to guidance reviews</Link>
+                    </SectionCard>
                 </div>
             </div>
         </AuthenticatedLayout>
@@ -101,17 +113,15 @@ export default function Show({ guidanceLog, canReview = false, canComment = fals
 
 function TextBlock({ title, value }) {
     return (
-        <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
-            <h3 className="text-base font-semibold text-slate-950">{title}</h3>
+        <SectionCard title={title}>
             <p className="mt-2 whitespace-pre-line text-sm leading-6 text-slate-600">{value}</p>
-        </div>
+        </SectionCard>
     );
 }
 
 function DocumentLinks({ links = [] }) {
     return (
-        <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
-            <h3 className="text-base font-semibold text-slate-950">Document links</h3>
+        <SectionCard title="Link Dokumen" description="Pastikan akun pembimbing memiliki akses Drive sebelum membuka dokumen.">
             <div className="mt-4 space-y-3">
                 {links.map((link) => (
                     <a key={link.id} href={link.drive_url} target="_blank" rel="noreferrer" className="block rounded-md border border-slate-200 p-3 text-sm hover:border-emerald-200 hover:bg-emerald-50">
@@ -119,8 +129,8 @@ function DocumentLinks({ links = [] }) {
                         <span className="mt-1 block text-slate-600">{link.document_type}</span>
                     </a>
                 ))}
-                {links.length === 0 && <p className="text-sm text-slate-600">No document links.</p>}
+                {links.length === 0 && <EmptyState title="Tidak ada link dokumen" description="Mahasiswa belum menambahkan tautan dokumen pendukung." />}
             </div>
-        </section>
+        </SectionCard>
     );
 }

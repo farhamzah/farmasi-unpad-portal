@@ -23,7 +23,7 @@ const baseGroups = [
                 roles: 'all',
             },
             {
-                label: 'Event Terbit',
+                label: 'Seminar Terpublikasi',
                 routeName: 'events.index',
                 match: ['events.*'],
                 roles: 'all',
@@ -34,13 +34,13 @@ const baseGroups = [
         label: 'Operasional Seminar',
         items: [
             {
-                label: 'Admin Events',
+                label: 'Kelola Event',
                 routeName: 'admin.events.index',
                 match: ['admin.events.*'],
                 roles: ['super_admin_fakultas', 'admin_departemen'],
             },
             {
-                label: 'Flyer Templates',
+                label: 'Template Flyer',
                 routeName: 'admin.flyer-templates.index',
                 match: ['admin.flyer-templates.*'],
                 roles: ['super_admin_fakultas'],
@@ -63,19 +63,19 @@ const baseGroups = [
         label: 'Presensi & Rekap',
         items: [
             {
-                label: 'Attendance',
+                label: 'Presensi',
                 routeName: 'admin.events.index',
                 match: ['admin.events.attendance.*', 'admin.attendance-*'],
                 roles: ['super_admin_fakultas', 'admin_departemen'],
             },
             {
-                label: 'Zoom Reports',
+                label: 'Laporan Zoom',
                 routeName: 'admin.events.index',
                 match: ['admin.events.zoom-report.*', 'admin.zoom-report-rows.*'],
                 roles: ['super_admin_fakultas', 'admin_departemen'],
             },
             {
-                label: 'Reports',
+                label: 'Laporan',
                 routeName: 'admin.reports.index',
                 match: ['admin.reports.*'],
                 roles: ['super_admin_fakultas', 'admin_departemen', 'kepala_departemen'],
@@ -98,7 +98,7 @@ const baseGroups = [
                 roles: ['pembimbing'],
             },
             {
-                label: 'Overview Logbook',
+                label: 'Rekap Logbook',
                 routeName: 'admin.guidance-logs.index',
                 match: ['admin.guidance-logs.*'],
                 roles: ['super_admin_fakultas', 'admin_departemen', 'kepala_departemen'],

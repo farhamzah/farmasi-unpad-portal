@@ -1,6 +1,10 @@
 import Checkbox from '@/Components/Checkbox';
+import EmptyState from '@/Components/EmptyState';
 import InputLabel from '@/Components/InputLabel';
+import PageHeader from '@/Components/PageHeader';
 import PrimaryButton from '@/Components/PrimaryButton';
+import SectionCard from '@/Components/SectionCard';
+import StatusBadge from '@/Components/StatusBadge';
 import TextInput from '@/Components/TextInput';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link, router, useForm } from '@inertiajs/react';
@@ -18,22 +22,10 @@ const formatDate = (value) => {
 
 const formatWindow = (opensAt, closesAt) => {
     if (!opensAt && !closesAt) {
-        return 'No time window';
+        return 'Tidak ada jendela waktu';
     }
 
     return `${formatDate(opensAt)} - ${formatDate(closesAt)}`;
-};
-
-const statusClass = (status) => {
-    if (['open', 'valid', 'manual_valid', 'checked_out'].includes(status)) {
-        return 'bg-emerald-100 text-emerald-800';
-    }
-
-    if (['needs_review', 'draft'].includes(status)) {
-        return 'bg-amber-100 text-amber-900';
-    }
-
-    return 'bg-slate-100 text-slate-700';
 };
 
 export default function Attendance({ event, currentSession = null, recordStatuses = [] }) {
@@ -60,52 +52,69 @@ export default function Attendance({ event, currentSession = null, recordStatuse
 
     return (
         <AuthenticatedLayout
-            header={<h2 className="text-xl font-semibold text-slate-900">Attendance management</h2>}
+            header={
+                <PageHeader
+                    eyebrow="Manajemen presensi"
+                    title="Presensi Event"
+                    description={event.title}
+                    actions={
+                        <Link href={route('admin.events.index')} className="inline-flex rounded-md border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+                            Kembali ke Event
+                        </Link>
+                    }
+                    meta={
+                        <div className="flex flex-wrap gap-2">
+                            <StatusBadge value={event.status} />
+                            <StatusBadge value={event.mode} />
+                        </div>
+                    }
+                />
+            }
         >
             <Head title={`Attendance - ${event.title}`} />
 
-            <div className="py-8">
+            <div className="bg-slate-100 py-8">
                 <div className="mx-auto grid max-w-7xl gap-6 px-4 sm:px-6 lg:grid-cols-[0.95fr_1.4fr] lg:px-8">
                     <aside className="min-w-0 space-y-4">
-                        <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+                        <SectionCard title="Ringkasan Event" description="Pastikan sesi presensi hanya dibuka saat peserta sudah siap mengisi token.">
                             <p className="text-sm font-semibold text-emerald-700">{event.department}</p>
                             <h3 className="mt-1 text-xl font-semibold text-slate-950">{event.title}</h3>
                             <dl className="mt-4 grid gap-3 text-sm">
                                 <div>
                                     <dt className="font-medium text-slate-500">Status</dt>
-                                    <dd className="mt-1 text-slate-900">{event.status}</dd>
+                                    <dd className="mt-1"><StatusBadge value={event.status} /></dd>
                                 </div>
                                 <div>
                                     <dt className="font-medium text-slate-500">Mode</dt>
-                                    <dd className="mt-1 text-slate-900">{event.mode}</dd>
+                                    <dd className="mt-1"><StatusBadge value={event.mode} /></dd>
                                 </div>
                                 <div>
                                     <dt className="font-medium text-slate-500">Location</dt>
                                     <dd className="mt-1 text-slate-900">{event.location || '-'}</dd>
                                 </div>
                             </dl>
-                        </section>
+                        </SectionCard>
 
-                        <form onSubmit={submit} className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
-                            <h3 className="text-base font-semibold text-slate-950">Create attendance session</h3>
+                        <SectionCard title="Buat Sesi Presensi" description="Atur jendela waktu, validasi lokasi, dan validasi IP sesuai kebutuhan event.">
+                        <form onSubmit={submit}>
                             <div className="mt-4 space-y-4">
                                 <div>
-                                    <InputLabel htmlFor="title" value="Title" />
+                                    <InputLabel htmlFor="title" value="Judul sesi" />
                                     <TextInput id="title" className="mt-1 block w-full min-w-0" value={data.title} onChange={(e) => setData('title', e.target.value)} />
                                 </div>
                                 <div className="grid gap-3 sm:grid-cols-2">
                                     <div>
-                                        <InputLabel htmlFor="opens_at" value="Opens at" />
+                                        <InputLabel htmlFor="opens_at" value="Dibuka pada" />
                                         <TextInput id="opens_at" type="datetime-local" className="mt-1 block w-full min-w-0" value={data.opens_at} onChange={(e) => setData('opens_at', e.target.value)} />
                                     </div>
                                     <div>
-                                        <InputLabel htmlFor="closes_at" value="Closes at" />
+                                        <InputLabel htmlFor="closes_at" value="Ditutup pada" />
                                         <TextInput id="closes_at" type="datetime-local" className="mt-1 block w-full min-w-0" value={data.closes_at} onChange={(e) => setData('closes_at', e.target.value)} />
                                     </div>
                                 </div>
                                 <label className="flex items-center gap-2 text-sm text-slate-700">
                                     <Checkbox checked={data.require_location} onChange={(e) => setData('require_location', e.target.checked)} />
-                                    Require location validation
+                                    Wajib validasi lokasi
                                 </label>
                                 <div className="grid gap-3 sm:grid-cols-3">
                                     <TextInput className="w-full min-w-0" placeholder="Latitude" value={data.latitude} onChange={(e) => setData('latitude', e.target.value)} />
@@ -114,34 +123,32 @@ export default function Attendance({ event, currentSession = null, recordStatuse
                                 </div>
                                 <label className="flex items-center gap-2 text-sm text-slate-700">
                                     <Checkbox checked={data.require_ip} onChange={(e) => setData('require_ip', e.target.checked)} />
-                                    Require IP validation
+                                    Wajib validasi IP
                                 </label>
                                 <textarea
                                     className="block min-h-20 w-full min-w-0 rounded-md border-gray-300 text-sm shadow-sm focus:border-emerald-500 focus:ring-emerald-500"
-                                    placeholder="Allowed IPs or CIDR ranges, separated by comma or new line"
+                                    placeholder="IP atau CIDR yang diizinkan, pisahkan dengan koma atau baris baru"
                                     value={data.allowed_ip_ranges}
                                     onChange={(e) => setData('allowed_ip_ranges', e.target.value)}
                                 />
                             </div>
-                            <PrimaryButton className="mt-4" disabled={processing}>Create session</PrimaryButton>
+                            <PrimaryButton className="mt-4" disabled={processing}>{processing ? 'Membuat...' : 'Buat Sesi'}</PrimaryButton>
                         </form>
+                        </SectionCard>
                     </aside>
 
                     <main className="min-w-0 space-y-4">
-                        <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+                        <SectionCard title="Sesi Aktif" description={currentSession ? 'Bagikan URL atau token ini kepada peserta yang sudah login.' : 'Belum ada sesi presensi untuk event ini.'}>
                             <div className="flex flex-wrap items-start justify-between gap-4">
                                 <div>
-                                    <h3 className="text-base font-semibold text-slate-950">Current session</h3>
                                     {currentSession ? (
-                                        <p className="mt-1 text-sm text-slate-600">{currentSession.title}</p>
+                                        <p className="text-base font-semibold text-slate-950">{currentSession.title}</p>
                                     ) : (
-                                        <p className="mt-1 text-sm text-slate-600">No attendance session yet.</p>
+                                        <p className="text-sm text-slate-600">Buat sesi dari panel kiri untuk mulai menerima check-in.</p>
                                     )}
                                 </div>
                                 {currentSession && (
-                                    <span className={`rounded-full px-3 py-1 text-xs font-semibold ${statusClass(currentSession.status)}`}>
-                                        {currentSession.status}
-                                    </span>
+                                    <StatusBadge value={currentSession.status} />
                                 )}
                             </div>
 
@@ -158,17 +165,17 @@ export default function Attendance({ event, currentSession = null, recordStatuse
                                         </div>
                                         <div className="sm:col-span-2">
                                             <dt className="font-medium text-slate-500">Attendance URL</dt>
-                                            <dd className="mt-1 break-all text-slate-900">{currentSession.attendance_url}</dd>
+                                            <dd className="mt-1 rounded-md bg-slate-50 p-3 font-mono text-xs break-all text-slate-900">{currentSession.attendance_url}</dd>
                                         </div>
                                         <div>
                                             <dt className="font-medium text-slate-500">Token</dt>
-                                            <dd className="mt-1 font-mono text-lg font-semibold text-slate-950">{currentSession.token || '-'}</dd>
+                                            <dd className="mt-1 inline-flex rounded-md bg-slate-950 px-3 py-2 font-mono text-lg font-semibold text-white">{currentSession.token || '-'}</dd>
                                         </div>
                                     </dl>
                                     <div className="flex flex-wrap gap-2">
-                                        <button type="button" onClick={() => postAction('admin.attendance-sessions.open')} className="rounded-md bg-emerald-700 px-3 py-2 text-sm font-semibold text-white">Open</button>
-                                        <button type="button" onClick={() => postAction('admin.attendance-sessions.close')} className="rounded-md bg-slate-800 px-3 py-2 text-sm font-semibold text-white">Close</button>
-                                        <button type="button" onClick={() => postAction('admin.attendance-sessions.rotate-token')} className="rounded-md border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700">Rotate token</button>
+                                        <button type="button" onClick={() => postAction('admin.attendance-sessions.open')} className="rounded-md bg-emerald-700 px-3 py-2 text-sm font-semibold text-white">Buka Sesi</button>
+                                        <button type="button" onClick={() => postAction('admin.attendance-sessions.close')} className="rounded-md bg-slate-800 px-3 py-2 text-sm font-semibold text-white">Tutup Sesi</button>
+                                        <button type="button" onClick={() => postAction('admin.attendance-sessions.rotate-token')} className="rounded-md border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700">Rotate Token</button>
                                     </div>
                                 </div>
                             )}
@@ -178,23 +185,25 @@ export default function Attendance({ event, currentSession = null, recordStatuse
                                         href={event.zoom_report_url}
                                         className="inline-flex rounded-md border border-sky-200 px-3 py-2 text-sm font-semibold text-sky-700 hover:bg-sky-50"
                                     >
-                                        Manage Zoom report
+                                        Kelola Laporan Zoom
                                     </Link>
                                 </div>
                             )}
-                        </section>
+                        </SectionCard>
 
                         <section className="rounded-lg border border-slate-200 bg-white shadow-sm">
                             <div className="border-b border-slate-200 p-5">
-                                <h3 className="text-base font-semibold text-slate-950">Attendance records</h3>
+                                <h3 className="text-base font-semibold text-slate-950">Record Presensi</h3>
+                                <p className="mt-1 text-sm text-slate-600">Review manual tersedia untuk record yang perlu validasi ulang.</p>
                             </div>
+                            {(currentSession?.records || []).length > 0 ? (
                             <div className="overflow-x-auto">
                                 <table className="min-w-full divide-y divide-slate-200 text-sm">
                                     <thead className="bg-slate-50 text-left text-slate-600">
                                         <tr>
-                                            <th className="px-4 py-3 font-semibold">Participant</th>
+                                            <th className="px-4 py-3 font-semibold">Peserta</th>
                                             <th className="px-4 py-3 font-semibold">Check in/out</th>
-                                            <th className="px-4 py-3 font-semibold">Validation</th>
+                                            <th className="px-4 py-3 font-semibold">Validasi</th>
                                             <th className="px-4 py-3 font-semibold">Review</th>
                                         </tr>
                                     </thead>
@@ -202,19 +211,18 @@ export default function Attendance({ event, currentSession = null, recordStatuse
                                         {(currentSession?.records || []).map((record) => (
                                             <AttendanceRecordRow key={record.id} record={record} statuses={recordStatuses} />
                                         ))}
-                                        {(!currentSession || currentSession.records.length === 0) && (
-                                            <tr>
-                                                <td className="px-4 py-4 text-slate-600" colSpan="4">No attendance records yet.</td>
-                                            </tr>
-                                        )}
                                     </tbody>
                                 </table>
                             </div>
+                            ) : (
+                                <div className="p-5">
+                                    <EmptyState
+                                        title="Belum ada record presensi"
+                                        description="Record akan muncul setelah peserta melakukan check-in melalui URL atau token sesi."
+                                    />
+                                </div>
+                            )}
                         </section>
-
-                        <Link href={route('admin.events.index')} className="inline-flex text-sm font-semibold text-emerald-700 hover:text-emerald-900">
-                            Back to admin events
-                        </Link>
                     </main>
                 </div>
             </div>
@@ -237,7 +245,7 @@ function AttendanceRecordRow({ record, statuses }) {
         <tr>
             <td className="px-4 py-3">
                 <p className="font-semibold text-slate-950">{record.student || record.user}</p>
-                <p className="mt-1 text-slate-600">{record.status}</p>
+                <p className="mt-2"><StatusBadge value={record.status} /></p>
             </td>
             <td className="px-4 py-3 text-slate-600">
                 {formatDate(record.check_in_at)}<br />
@@ -261,7 +269,7 @@ function AttendanceRecordRow({ record, statuses }) {
                     </select>
                     <TextInput value={data.review_notes} onChange={(e) => setData('review_notes', e.target.value)} />
                     <button disabled={processing} className="rounded-md bg-slate-800 px-3 py-2 text-sm font-semibold text-white">
-                        Save review
+                        Simpan Review
                     </button>
                 </form>
             </td>

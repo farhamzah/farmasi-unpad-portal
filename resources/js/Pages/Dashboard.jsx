@@ -8,22 +8,22 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link } from '@inertiajs/react';
 
 const masterDataLabels = {
-    roles: 'Roles',
+    roles: 'Role',
     departments: 'Departemen',
     studyPrograms: 'Program studi',
     lecturers: 'Dosen',
     students: 'Mahasiswa',
-    events: 'Events',
+    events: 'Event',
     registrations: 'Registrasi',
 };
 
 const reportLabels = {
-    totalEvents: 'Total events',
-    publishedEvents: 'Published',
+    totalEvents: 'Total event',
+    publishedEvents: 'Terpublikasi',
     registrationsPendingSupervisor: 'Review pembimbing',
     registrationsPendingDepartmentHead: 'Review kadep',
     attendanceNeedsReview: 'Presensi review',
-    guidanceSubmitted: 'Logbook submitted',
+    guidanceSubmitted: 'Logbook terkirim',
     guidanceRevisionRequested: 'Revisi logbook',
 };
 
@@ -54,28 +54,28 @@ const moduleDefinitions = [
     },
     {
         key: 'attendance',
-        title: 'Attendance',
+        title: 'Presensi',
         description: 'Buka sesi presensi, kelola token, dan review record yang perlu validasi.',
         routes: ['admin.events.index', 'events.index'],
         badge: 'Validasi',
     },
     {
         key: 'zoom',
-        title: 'Zoom Report',
+        title: 'Laporan Zoom',
         description: 'Upload CSV Zoom, cek durasi, manual match, dan status kehadiran online.',
         routes: ['admin.events.index'],
         badge: 'Online/hybrid',
     },
     {
         key: 'guidance',
-        title: 'Guidance Logbook',
+        title: 'Logbook Bimbingan',
         description: 'Catat, review, dan pantau logbook bimbingan S1/S2/S3 sesuai role.',
         routes: ['guidance-logs.index', 'supervisor.guidance-logs.index', 'admin.guidance-logs.index'],
         badge: 'Bimbingan',
     },
     {
         key: 'reports',
-        title: 'Reports',
+        title: 'Laporan',
         description: 'Lihat rekap operasional dan export CSV sesuai scope departemen.',
         routes: ['admin.reports.index'],
         badge: 'Rekap',
@@ -227,7 +227,7 @@ export default function Dashboard({
                                     href={route('admin.reports.index')}
                                     className="inline-flex justify-center rounded-md bg-slate-950 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-800"
                                 >
-                                    Buka reports
+                                    Buka Laporan
                                 </Link>
                             }
                         >
